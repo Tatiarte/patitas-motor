@@ -100,6 +100,86 @@ class ListaEnlazada {
         return arreglo;
     }
 
+
+    //Mini Reto 3 
+
+    // buscar(condicion): condicion es una función que recibe un dato y devuelve true o false.
+    // Recorremos la lista y devolvemos el primer dato que cumpla; si ninguno cumple, null.
+    buscar(condicion) {
+        let actual = this.cabeza;
+
+        while (actual !== null) {
+            if (condicion(actual.dato)) {
+                return actual.dato;
+            }
+            actual = actual.siguiente;
+        }
+
+        return null;
+    }
+
+
+    // insertarDespuesDe(condicion, dato): inserta un nodo nuevo después del primer nodo que cumpla la condición.
+    // Devuelve true si insertó y false si no encontró ningún nodo que cumpla.
+    // OJO con el orden: primero el nuevo apunta al siguiente del actual y SOLO después el actual
+    // apunta al nuevo. Si lo hacemos al revés, perdemos el resto de la cadena.
+    insertarDespuesDe(condicion, dato) {
+        let actual = this.cabeza;
+
+        while (actual !== null && !condicion(actual.dato)) {
+            actual = actual.siguiente;
+        }
+
+        if (actual === null) {
+            return false; // lista vacía o ningún nodo cumple
+        }
+
+        const nuevoNodo = new Nodo(dato);
+        nuevoNodo.siguiente = actual.siguiente;
+        actual.siguiente = nuevoNodo;
+
+        // Si el nodo encontrado era la cola, el nuevo pasa a ser la cola
+        if (actual === this.cola) {
+            this.cola = nuevoNodo;
+        }
+
+        this.tamanio++;
+        return true;
+    }
+
+    // eliminar(condicion): elimina el primer nodo que cumpla la condición y devuelve su dato.
+    // Si no existe ninguno (o la lista está vacía), no modifica nada y devuelve null.
+    // Usamos dos referencias: "anterior" (el nodo previo) y "actual" (el nodo candidato).
+    eliminar(condicion) {
+        let anterior = null;
+        let actual = this.cabeza;
+
+        while (actual !== null && !condicion(actual.dato)) {
+            anterior = actual;
+            actual = actual.siguiente;
+        }
+
+        if (actual === null) {
+            return null; // lista vacía o ningún nodo cumple
+        }
+
+        if (anterior === null) {
+            // Eliminar la cabeza
+            this.cabeza = actual.siguiente;
+        } else {
+            // Eliminar un nodo intermedio o la cola
+            anterior.siguiente = actual.siguiente;
+        }
+
+        // Si eliminamos la cola, la nueva cola es el anterior (o null si quedó vacía)
+        if (actual === this.cola) {
+            this.cola = anterior;
+        }
+
+        this.tamanio--;
+        return actual.dato;
+    }
+
 }
 module.exports = ListaEnlazada;
 

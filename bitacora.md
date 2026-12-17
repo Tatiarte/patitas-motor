@@ -195,3 +195,70 @@ Urgencias se atienden antes que cualquier consulta general pero en cualquier tip
 Se prueba con la mañana del sabado 7 mascoras 1 consultorio y 20 minutos por atención
 
 Toby entra a las 8, a las 8:20 consultorio queda libre, estan esperando a Max que llego a las 8:05 y Luna a urgencias a las 8:10 quién sigue? sigue luna porque es una urgencia y va primero, el resto de la mañana lo calculo yo en la bitácora a mano
+
+## Mini Reto 3
+
+### Dibujos previos: los tres casos de eliminación
+
+Lista de ejemplo: A → B → C → D
+
+**Eliminar la cabeza** (`eliminar(A)`)
+
+```
+Antes:    cabeza → [A] → [B] → [C] → [D] → null      cola → [D]
+          anterior = null, actual = A
+
+Después:  cabeza → [B] → [C] → [D] → null            cola → [D]
+          (cabeza = actual.siguiente; la cola NO cambia)
+          A queda suelto: ya nadie lo apunta
+```
+
+**Eliminar un nodo intermedio** (`eliminar(B)`)
+
+```
+Antes:    cabeza → [A] → [B] → [C] → [D] → null      cola → [D]
+          anterior = A, actual = B
+
+Después:  cabeza → [A] ------> [C] → [D] → null      cola → [D]
+          (anterior.siguiente = actual.siguiente; cabeza y cola NO cambian)
+```
+
+**Eliminar la cola** (`eliminar(D)`)
+
+```
+Antes:    cabeza → [A] → [B] → [C] → [D] → null      cola → [D]
+          anterior = C, actual = D
+
+Después:  cabeza → [A] → [B] → [C] → null            cola → [C]
+          (anterior.siguiente = null; cola = anterior)
+```
+
+**Casos especiales**
+
+```
+Único nodo:   cabeza → [A] → null    cola → [A]
+  Después:    cabeza → null          cola → null     (ambas cambian)
+
+Lista vacía o dato que no existe: no se modifica nada y se devuelve null.
+```
+
+### Complejidad
+
+| Método | Complejidad | ¿Por qué? |
+| --- | --- | --- |
+| buscar() | $O(n)$ | En el peor caso recorre todos los nodos. |
+| insertarDespuesDe() | $O(n)$ | Buscar el nodo cuesta O(n); la inserción en sí es O(1). |
+| eliminar() | $O(n)$ | Buscar el nodo cuesta O(n); desenlazarlo es O(1). |
+
+`n` es la cantidad de nodos de la lista.
+
+### ¿Por qué eliminar la cola requiere recorrer la lista?
+
+En una lista simplemente enlazada cada nodo solo conoce al siguiente, no al
+anterior. Para eliminar la cola hay que hacer que el penúltimo nodo apunte a
+`null` y que `cola` pase a ser ese penúltimo. Pero la referencia `cola` nos da
+el último nodo, no el penúltimo, y no hay forma de retroceder desde él. La única
+manera de encontrar el penúltimo es empezar en `cabeza` y avanzar hasta el nodo
+cuyo `siguiente` sea la cola, lo que cuesta O(n). Por eso agregar al final es
+O(1) pero eliminar el final es O(n). Con una lista doblemente enlazada (cada
+nodo con referencia al anterior) se resolvería en O(1).
