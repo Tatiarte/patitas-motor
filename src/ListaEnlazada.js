@@ -1,7 +1,6 @@
 // Este archivo lo cree porque aquí registre la clase class ListaEnlazada y agregue los diferentes métodos
 // Recuerda repasar nuevamente los condicionales en estos casos y el ciclo while para que comiences a aprender a construir el
 // código desde cero.
-// Pendiente: continuar con el curso aprende javascript desde 0
 
 const Nodo = require("./Nodo");
 

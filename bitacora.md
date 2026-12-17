@@ -1,6 +1,11 @@
  
- 
- 
+## Proyecto Patitas-Motor
+
+### Mini Reto 1
+
+Estado inicial de la lista:
+
+```
  cabeza
    |
    v
@@ -8,19 +13,25 @@
 │  Vacunación  │ ---> │ Control de peso │ ---> │ Limpieza dental  │ ---> null
 │   $85.000    │      │    $40.000      │      │    $150.000      │
 └──────────────┘      └─────────────────┘      └──────────────────┘
+```
 
+```js
 const cabeza = vacunacion;
 vacunacion.siguiente = controlPeso;
 controlPeso.siguiente = limpiezaDental;
+```
+
+#### Enlace perdido a propósito
 
 Rompemos la conexión entre nodos:
 
+```js
 vacunacion.siguiente = null;
-vacunacion.siguiente = controlPeso;
-controlPeso.siguiente = limpiezaDental;
+```
 
 Nos queda lo siguiente:
 
+```
  cabeza
    |
    v
@@ -30,26 +41,84 @@ Nos queda lo siguiente:
 └──────────────┘      └─────────────────┘      └──────────────────┘
        |
       null
+```
 
+**¿Qué pasa con el recorrido?**
+`cabeza` sigue apuntando a Vacunación, porque nunca la cambiamos. Lo que cambió fue
+que Vacunación ya no apunta a Control de peso: su propiedad `siguiente` ahora es null.
+Por eso el ciclo while inicia en Vacunación, imprime ese nodo, avanza con
+`actual = actual.siguiente`, encuentra null y termina. El recorrido solo
+alcanza a ver 1 de los 3 nodos.
 
-Ahora solo aparece el nodo Vacunación y se cierra el recorrido, los demás nodos quedan desarticulados.
+**¿Por qué pasa?**
+Un recorrido solo puede llegar a los nodos que están conectados en cadena desde
+la cabeza. Control de peso y Limpieza dental siguen conectados entre sí, pero ya
+no hay ningún camino desde `cabeza` hasta ellos, así que quedan desarticulados.
 
-La cabeza, como hemos visto en el minireto es la que le da referencia al primer nodo, cuando modificamos con vacunacion.siguiente = null;
-lo que estamos haciendo es romper el flujo de nodos, porque el nodo Vacunación se vuelve la posición de cabeza (referencia) y donde finaliza el recorrido. Los demás nodos quedan desconectados y segun el video del primer día, quedan desconectados pero, permanecen en la memoria porque tenemos
-en el archivo prueba.js todavía la información de los demás nodos. Solo para efectos de While el ciclo inicia en Vacunación y cuando actual cambia al
-siguiente nodo lo termina porque llega al null
+**¿Se pierden de la memoria?**
+En este caso no, porque en nodos.js todavía tenemos las variables `controlPeso` y
+`limpiezaDental` que los referencian. Pero si la única forma de llegar a ellos
+fuera la cadena desde `cabeza`, quedarían inalcanzables y JavaScript los
+eliminaría de la memoria.
 
-MINIRETO 2
+**Conexión con el problema de Patitas:**
+Es lo que dijo la directora médica: "si alguien saca una hoja, ya no sabemos qué
+pasó después". Al perder un enlace, las atenciones siguientes no se borran de
+inmediato, pero el historial ya no puede llegar a ellas.
 
+### Mini Reto 2
+
+```
 cabeza                         cola
   |                              |
   v                              v
   A  ---->  B  ---->  C  ---->  D  ----> null
+```
 
-  
-  6 casos explorados
 
-  | Caso | Cabeza | Cola | Tamaño |
+#### Qué referencias cambian en cada caso
+
+**Agregar al inicio** (`nuevo.siguiente = cabeza; cabeza = nuevo`)
+
+```
+Caso 1: lista vacía
+Antes:    cabeza → null      cola → null
+Después:  cabeza → [A] → null
+          cola   → [A]                 (ambas cambian)
+
+Caso 2: un nodo
+Antes:    cabeza → [A] → null   cola → [A]
+Después:  cabeza → [B] → [A] → null
+          cola   → [A]                 (cola NO cambia)
+
+Caso 3: varios nodos
+Antes:    cabeza → [A] → [B] → [C] → null   cola → [C]
+Después:  cabeza → [D] → [A] → [B] → [C] → null
+          cola   → [C]                 (cola NO cambia)
+```
+
+**Agregar al final** (`cola.siguiente = nuevo; cola = nuevo`)
+
+```
+Caso 4: lista vacía
+Antes:    cabeza → null      cola → null
+Después:  cabeza → [A] → null
+          cola   → [A]                 (ambas cambian)
+
+Caso 5: un nodo
+Antes:    cabeza → [A] → null   cola → [A]
+Después:  cabeza → [A] → [B] → null
+          cola   → [B]                 (cabeza NO cambia)
+
+Caso 6: varios nodos
+Antes:    cabeza → [A] → [B] → [C] → null   cola → [C]
+Después:  cabeza → [A] → [B] → [C] → [D] → null
+          cola   → [D]                 (cabeza NO cambia)
+```
+
+#### Seis casos explorados
+
+| Caso | Cabeza | Cola | Tamaño |
 | --- | --- | --- | --- |
 | Inicio, lista vacía, agregar A | A | A | 1 |
 | Inicio, un nodo A, agregar B | B | A | 2 |
@@ -58,12 +127,12 @@ cabeza                         cola
 | Final, un nodo A, agregar B | A | B | 2 |
 | Final, A → B → C, agregar D | A | D | 4 |
 
-Resultados luego del análisis:
+#### Resultados luego del análisis:
 1. Lista vacía: cabeza y cola comienzan en null. Al agregar el primer nodo, ambas referencias apuntan al mismo nodo.
 2. Inserción al inicio: el nuevo nodo apunta a la antigua cabeza y luego cabeza se actualiza. La cola no cambia, excepto cuando la lista estaba vacía.
 3. Inserción al final: la antigua cola conecta su propiedad siguiente con el nuevo nodo y luego cola se actualiza. La cabeza no cambia, excepto cuando la lista estaba vacía.
 
-Complegidad algoritmica:
+#### Complegidad algoritmica:
 
 - agregarAlInicio(): O(1), porque no recorre la lista.
 - agregarAlFinal(): O(1), porque tenemos una referencia directa a la cola.
@@ -78,8 +147,7 @@ Complegidad algoritmica:
 | aArreglo() | $O(n)$ | Recorre todos los nodos y agrega sus datos al arreglo. |
 
 
-
-Las carpetas del día dos son:
+## día 2: 
 
 Cola- Recepcion - Pila - Editor - Simulacion
 

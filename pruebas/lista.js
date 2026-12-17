@@ -72,70 +72,50 @@ console.log(lista.aArreglo());
 
 //AQUI EMPIEZA LA ULTIMA PARTE DEL MINIRETO 2 DEL DIA 1 - LAS 6 PRUEBAS DE ACEPTACIÓN QUE REGISTRE EN LA BITÁCORA
 
+const assert = require("node:assert");
 
-// CASO 1: Agregar al inicio con la lista vacía
+function verificar(nombre, lista, esperado) {
+    const arreglo = lista.aArreglo();
+
+    assert.deepStrictEqual(arreglo, esperado);
+    assert.strictEqual(lista.cabeza.dato, esperado[0]);
+    assert.strictEqual(lista.cola.dato, esperado[esperado.length - 1]);
+    assert.strictEqual(lista.cola.siguiente, null);
+    assert.strictEqual(lista.obtenerTamanio(), esperado.length);
+
+    console.log(`✔ ${nombre}`, arreglo, "| tamaño:", lista.obtenerTamanio());
+}
+
+// CASO 1: Inicio, lista vacía
 const lista1 = new ListaEnlazada();
 lista1.agregarAlInicio("A");
+verificar("CASO 1 - Inicio, lista vacía", lista1, ["A"]);
 
-console.log("\nCASO 1 - Inicio, lista vacía");
-console.log("Cabeza:", lista1.cabeza.dato);
-console.log("Cola:", lista1.cola.dato);
-console.log("Tamaño:", lista1.obtenerTamanio());
-
-
-// CASO 2: Agregar al inicio con un nodo
+// CASO 2: Inicio, un nodo
 const lista2 = new ListaEnlazada();
 lista2.agregarAlFinal("A");
 lista2.agregarAlInicio("B");
+verificar("CASO 2 - Inicio, un nodo", lista2, ["B", "A"]);
 
-console.log("\nCASO 2 - Inicio, un nodo");
-console.log("Cabeza:", lista2.cabeza.dato);
-console.log("Cola:", lista2.cola.dato);
-console.log("Tamaño:", lista2.obtenerTamanio());
-
-
-// CASO 3: Agregar al inicio con varios nodos
+// CASO 3: Inicio, varios nodos
 const lista3 = new ListaEnlazada();
-lista3.agregarAlFinal("A");
-lista3.agregarAlFinal("B");
-lista3.agregarAlFinal("C");
+["A", "B", "C"].forEach((d) => lista3.agregarAlFinal(d));
 lista3.agregarAlInicio("D");
+verificar("CASO 3 - Inicio, varios nodos", lista3, ["D", "A", "B", "C"]);
 
-console.log("\nCASO 3 - Inicio, varios nodos");
-console.log("Cabeza:", lista3.cabeza.dato);
-console.log("Cola:", lista3.cola.dato);
-console.log("Tamaño:", lista3.obtenerTamanio());
-
-
-// CASO 4: Agregar al final con la lista vacía
+// CASO 4: Final, lista vacía
 const lista4 = new ListaEnlazada();
 lista4.agregarAlFinal("A");
+verificar("CASO 4 - Final, lista vacía", lista4, ["A"]);
 
-console.log("\nCASO 4 - Final, lista vacía");
-console.log("Cabeza:", lista4.cabeza.dato);
-console.log("Cola:", lista4.cola.dato);
-console.log("Tamaño:", lista4.obtenerTamanio());
-
-
-// CASO 5: Agregar al final con un nodo
+// CASO 5: Final, un nodo
 const lista5 = new ListaEnlazada();
 lista5.agregarAlFinal("A");
 lista5.agregarAlFinal("B");
+verificar("CASO 5 - Final, un nodo", lista5, ["A", "B"]);
 
-console.log("\nCASO 5 - Final, un nodo");
-console.log("Cabeza:", lista5.cabeza.dato);
-console.log("Cola:", lista5.cola.dato);
-console.log("Tamaño:", lista5.obtenerTamanio());
-
-
-// CASO 6: Agregar al final con varios nodos
+// CASO 6: Final, varios nodos
 const lista6 = new ListaEnlazada();
-lista6.agregarAlFinal("A");
-lista6.agregarAlFinal("B");
-lista6.agregarAlFinal("C");
+["A", "B", "C"].forEach((d) => lista6.agregarAlFinal(d));
 lista6.agregarAlFinal("D");
-
-console.log("\nCASO 6 - Final, varios nodos");
-console.log("Cabeza:", lista6.cabeza.dato);
-console.log("Cola:", lista6.cola.dato);
-console.log("Tamaño:", lista6.obtenerTamanio());
+verificar("CASO 6 - Final, varios nodos", lista6, ["A", "B", "C", "D"]);
