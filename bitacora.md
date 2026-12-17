@@ -294,3 +294,151 @@ Para ese caso hay dos opciones:
   porque en una lista simplemente enlazada no se puede empezar desde la cola.
 
 Lo dejo anotado como mejora para una versión futura.
+
+## Mini Reto 5
+
+#### Estado de la cola
+
+Encolamos a Lola, Toby y Mía:
+
+```
+frente                          final
+  |                               |
+  v                               v
+[Lola] ---> [Toby] ---> [Mía] ---> null
+```
+
+Desencolamos una vez (sale Lola, `frente` avanza al siguiente nodo):
+
+```
+frente           final
+  |                |
+  v                v
+[Toby] ---> [Mía] ---> null
+```
+
+Lola ya no está en la cola: `frente.siguiente` pasó a ser el nuevo `frente`.
+`final` no cambia, salvo cuando la cola queda vacía: entonces `frente` y `final`
+vuelven a `null`.
+
+#### Medición con 100.000 turnos
+
+| Implementación | Encolar (ms) | Desencolar (ms) |
+| --- | --- | --- |
+| Cola enlazada | 6,96 | 1,21 |
+| Arreglo (`push` y `shift`) | 4,66 | 589,40 |
+
+Medido con `performance.now()` en mi equipo; los tiempos varían entre ejecuciones.
+
+**Análisis:** desencolar 100.000 turnos fue unas 490 veces más lento con el
+arreglo que con la cola enlazada. Eso coincide con la complejidad: `shift()` es
+$O(n)$ porque mueve todos los elementos, así que vaciar el arreglo completo
+cuesta $O(n^2)$, mientras que `desencolar()` en la cola enlazada es $O(1)$ y
+vaciarla cuesta $O(n)$.
+
+Al encolar, el arreglo fue un poco más rápido: `push` solo escribe en la
+última posición, mientras que la cola crea un `Nodo` por cada turno. Ambas
+operaciones son $O(1)$, la diferencia es solo un factor constante.
+
+#### Complejidad
+
+| Operación | Cola enlazada | Arreglo |
+| --- | --- | --- |
+| Encolar | $O(1)$ | $O(1)$ amortizado (`push`) |
+| Desencolar | $O(1)$ | $O(n)$ (`shift`) |
+| Ver el frente | $O(1)$ | $O(1)$ (`arreglo[0]`) |
+| Está vacía | $O(1)$ | $O(1)$ (`length === 0`) |
+| Tamaño | $O(1)$ | $O(1)$ (`length`) |
+| Atender n turnos | $O(n)$ | $O(n^2)$ |
+
+#### ¿Por qué cambia el desencolar?
+
+En la cola enlazada, desencolar solo hace `frente = frente.siguiente`: no
+importa cuántos turnos haya, siempre son los mismos pasos. En el arreglo,
+`shift()` quita el primer elemento y todos los demás se corren una posición
+a la izquierda, así que el trabajo crece con el tamaño del arreglo. Atender
+100.000 turnos con `shift()` repite ese desplazamiento 100.000 veces, y por eso
+es $O(n^2)$ en total, mientras que con la cola enlazada es $O(n)$.
+
+#### Verificación del orden FIFO
+
+`pruebas/cola.js` encola cinco turnos (Lola, Toby, Mía, Max y Luna) y comprueba
+con `assert` que salen exactamente en ese orden. Al final `frente` y `final`
+son `null` y `desencolar()` en una cola vacía devuelve `null` sin errores.
+
+
+## Mini Reto 6
+
+#### Política de atención
+
+Las urgencias se atienden antes que cualquier consulta general. Dentro de cada tipo
+se respeta el orden de llegada. Hay un solo consultorio y cada atención dura 20 minutos.
+
+**Regla para los empates:** quien llega justo cuando el consultorio se libera ya
+cuenta como esperando. Por eso Simón (8:20) ya estaba esperando a las 8:20 y Rocky
+(9:00) ya estaba esperando a las 9:00.
+
+#### Cálculo manual
+
+| Orden | Consultorio libre | Esperando (urgencias / generales) | Atiende | Inicio | Espera (min) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 8:00 | Ninguna / Toby | Toby | 8:00 | 0 |
+| 2 | 8:20 | Luna / Max, Simón | Luna | 8:20 | 10 |
+| 3 | 8:40 | Kira / Max, Simón, Nala | Kira | 8:40 | 15 |
+| 4 | 9:00 | Rocky / Max, Simón, Nala | Rocky | 9:00 | 0 |
+| 5 | 9:20 | Ninguna / Max, Simón, Nala | Max | 9:20 | 75 |
+| 6 | 9:40 | Ninguna / Simón, Nala | Simón | 9:40 | 80 |
+| 7 | 10:00 | Ninguna / Nala | Nala | 10:00 | 80 |
+
+Orden de atención: Toby, Luna, Kira, Rocky, Max, Simón, Nala.
+
+**Cálculo de los esperas** (inicio − llegada, en minutos desde las 00:00):
+
+- Luna: 500 − 490 = 10
+- Kira: 520 − 505 = 15
+- Rocky: 540 − 540 = 0
+- Toby: 480 − 480 = 0
+- Max: 560 − 485 = 75
+- Simón: 580 − 500 = 80
+- Nala: 600 − 520 = 80
+
+| Tipo | Mascotas | Suma de esperas | Promedio |
+| --- | --- | --- | --- |
+| Urgencias | Luna, Kira, Rocky | 25 | 8,33 min |
+| Generales | Toby, Max, Simón, Nala | 235 | 58,75 min |
+
+#### Resultado del programa
+
+```
+Orden | Mascota | Tipo | Llegada | Atención | Espera (min)
+1 | Toby | General | 8:00 | 8:00 | 0
+2 | Luna | Urgencia | 8:10 | 8:20 | 10
+3 | Kira | Urgencia | 8:25 | 8:40 | 15
+4 | Rocky | Urgencia | 9:00 | 9:00 | 0
+5 | Max | General | 8:05 | 9:20 | 75
+6 | Simón | General | 8:20 | 9:40 | 80
+7 | Nala | General | 8:40 | 10:00 | 80
+
+Espera promedio urgencias: 8.3 min
+Espera promedio generales: 58.8 min
+```
+
+#### Comparación
+
+El resultado del programa **coincide con el cálculo manual** en las siete mascotas:
+
+- El orden de atención es el mismo: Toby, Luna, Kira, Rocky, Max, Simón, Nala.
+- Las horas de atención y los minutos de espera son idénticos (0, 10, 15, 0, 75, 80, 80).
+- Los promedios coinciden: urgencias 8,33 min (el programa muestra 8.3) y generales
+  58,75 min (el programa muestra 58.8). La diferencia es solo el redondeo, porque el
+  programa usa `toFixed(1)`.
+
+Los criterios se cumplen:
+
+- Ninguna mascota se atendió antes de su hora de llegada.
+- Ninguna consulta general se atendió mientras había una urgencia esperando. Max, Simón
+  y Nala esperaron hasta que Luna, Kira y Rocky fueron atendidos.
+- Dentro de cada tipo se respetó el orden de llegada.
+
+Al coincidir ambos resultados no hubo errores que documentar (síntoma, hipótesis y
+corrección).
