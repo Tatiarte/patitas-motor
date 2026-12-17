@@ -262,3 +262,35 @@ manera de encontrar el penúltimo es empezar en `cabeza` y avanzar hasta el nodo
 cuyo `siguiente` sea la cola, lo que cuesta O(n). Por eso agregar al final es
 O(1) pero eliminar el final es O(n). Con una lista doblemente enlazada (cada
 nodo con referencia al anterior) se resolvería en O(1).
+
+## Mini Reto 4
+
+#### Lista enlazada vs. arreglo
+
+| Operación | Lista enlazada (con cabeza y cola) | Arreglo | ¿Por qué? |
+| --- | --- | --- | --- |
+| Agregar al final | $O(1)$ | $O(1)$ amortizado (`push`) | La lista usa `cola`; el arreglo agrega en la última posición. |
+| Agregar al inicio | $O(1)$ | $O(n)$ (`unshift`) | La lista solo cambia `cabeza`; el arreglo desplaza todos los elementos. |
+| Acceder a la atención número k | $O(n)$ | $O(1)$ | La lista debe avanzar k nodos; el arreglo accede por índice. |
+| Buscar | $O(n)$ | $O(n)$ | Ambos pueden recorrer todos los elementos. |
+| Eliminar la primera | $O(1)$ | $O(n)$ (`shift`) | La lista mueve `cabeza` al siguiente; el arreglo desplaza todo una posición. |
+
+`n` es la cantidad de elementos. Ninguna estructura gana en todo: la lista enlazada
+es mejor para insertar y eliminar en los extremos, y el arreglo para acceder por posición.
+Nuestro `eliminar(condicion)` es $O(n)$ en general porque debe buscar el nodo, pero si el nodo
+buscado es la cabeza termina de inmediato.
+
+#### Limitación: `buscar` devuelve el primero, no el último
+
+`buscar(condicion)` devuelve el **primer** dato que cumple la condición. En el reporte
+lo usamos para la última vacunación, y con los datos actuales funciona porque cada
+mascota tiene a lo sumo una vacunación.
+
+Si una mascota tuviera dos, `buscar` devolvería la más antigua, no la última.
+Para ese caso hay dos opciones:
+
+- Recorrer toda la lista con `recorrer()` y quedarse con la última coincidencia.
+- Agregar un método `buscarUltimo(condicion)`. Sería $O(n)$, igual que `buscar`,
+  porque en una lista simplemente enlazada no se puede empezar desde la cola.
+
+Lo dejo anotado como mejora para una versión futura.
