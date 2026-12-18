@@ -1,4 +1,12 @@
-
+// Este archivo pertenece al MINIRETO 5 del día 2 ("La sala de espera"). Lo creé dentro de
+// la carpeta pruebas/ para probar la clase Cola con cinco turnos de la clínica.
+//
+// Cada turno tiene mascota, tutor, horaLlegada y motivo. Qué hace:
+// 1. Encola cinco turnos (Lola, Toby, Mía, Max y Luna) y consulta tamaño y frente.
+// 2. Desencola todos y comprueba con assert que salen en el mismo orden en que llegaron (FIFO).
+// 3. Verifica que al quedar vacía frente y final son null y que desencolar una cola
+//    vacía devuelve null sin errores.
+// Para ejecutarlo: node pruebas/cola.js
 const assert = require("node:assert");
 const Cola = require("../src/Cola");
 

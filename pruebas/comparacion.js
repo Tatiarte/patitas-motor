@@ -1,5 +1,13 @@
-
-const { performance } = require("node:perf_hooks");
+// Este archivo pertenece al MINIRETO 5 del día 2 ("La sala de espera"). Lo creé dentro de
+// la carpeta pruebas/ para comparar mi Cola enlazada con un arreglo que usa push y shift.
+//
+// Qué hace: crea 100.000 turnos y mide con console.time / console.timeEnd cuánto tarda
+// encolarlos y desencolarlos con cada implementación.
+// Resultado esperado: encolar tarda parecido en ambas (las dos son O(1)), pero desencolar
+// con shift() es cientos de veces más lento, porque cada shift() mueve todos los
+// elementos (O(n) por operación, O(n²) en total). Los números y el análisis están en la
+// bitácora. Los tiempos cambian un poco en cada ejecución.
+// Para ejecutarlo: node pruebas/comparacion.js
 const Cola = require("../src/Cola");
 
 const cantidad = 100000;
@@ -15,46 +23,38 @@ const turnos = Array.from({ length: cantidad }, (_, i) => ({
 // PRUEBA CON COLA ENLAZADA
 const cola = new Cola();
 
-let inicio = performance.now();
+console.time("Cola enlazada - Encolar");
 
 for (const turno of turnos) {
     cola.encolar(turno);
 }
 
-let fin = performance.now();
+console.timeEnd("Cola enlazada - Encolar");
 
-console.log("Cola enlazada - Encolar:", (fin - inicio).toFixed(2), "ms");
-
-inicio = performance.now();
+console.time("Cola enlazada - Desencolar");
 
 while (!cola.estaVacia()) {
     cola.desencolar();
 }
 
-fin = performance.now();
-
-console.log("Cola enlazada - Desencolar:", (fin - inicio).toFixed(2), "ms");
+console.timeEnd("Cola enlazada - Desencolar");
 
 
 // PRUEBA CON ARREGLO
 const arreglo = [];
 
-inicio = performance.now();
+console.time("Arreglo - Encolar");
 
 for (const turno of turnos) {
     arreglo.push(turno);
 }
 
-fin = performance.now();
+console.timeEnd("Arreglo - Encolar");
 
-console.log("Arreglo - Encolar:", (fin - inicio).toFixed(2), "ms");
-
-inicio = performance.now();
+console.time("Arreglo - Desencolar");
 
 while (arreglo.length > 0) {
     arreglo.shift();
 }
 
-fin = performance.now();
-
-console.log("Arreglo - Desencolar:", (fin - inicio).toFixed(2), "ms");
+console.timeEnd("Arreglo - Desencolar");

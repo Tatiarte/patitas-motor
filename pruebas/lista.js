@@ -1,3 +1,15 @@
+// Este archivo pertenece al MINIRETO 2 del día 1 ("El historial clínico como lista").
+// Lo creé dentro de la carpeta pruebas/ para probar la clase ListaEnlazada.
+//
+// Qué hace:
+// 1. Pruebas básicas: estaVacia, agregarAlFinal, agregarAlInicio, obtenerTamanio,
+//    recorrer(callback) y aArreglo, imprimiendo cabeza, cola y tamaño.
+// 2. Los seis casos dibujados en la bitácora (agregar al inicio y al final en una lista
+//    vacía, con un nodo y con varios), verificando con assert cabeza, cola, tamanio
+//    y el orden de los datos. Cada caso correcto imprime una línea con ✔.
+// Para ejecutarlo: node pruebas/lista.js
+//
+// Mis notas:
 // Este archivo lo creamos porque aquí guardamos las pruebas del MINIRETO 2 del día 1 donde probamos diferentes métodos 
 // tales como estaVacia, AgregarInicio y AgregarFinal, obtenerTamanio, recorrer(callback) y aArreglo.
 // Pendiente: hacer resumen y probar en otros escenarios cómo implementar estos métodos a listas para que me quede bien clairitico
@@ -6,17 +18,17 @@ const ListaEnlazada = require("../src/ListaEnlazada");
 
 const lista = new ListaEnlazada();
 
-console.log(lista.estaVacia());
+console.log("¿Está vacía al crearla?", lista.estaVacia());
 
 
-lista.agregarAlFinal("vacunacion");
+lista.agregarAlFinal("Vacunación");
 
-console.log(lista.estaVacia());
-console.log(lista.cabeza.dato);
-console.log(lista.cola.dato);
-console.log(lista.obtenerTamanio());
+console.log("¿Está vacía después de agregar?", lista.estaVacia());
+console.log("Cabeza:", lista.cabeza.dato);
+console.log("Cola:", lista.cola.dato);
+console.log("Tamaño:", lista.obtenerTamanio());
 
-// Lo anterior debe imprimir True, false, vacunacion, vacunacion, 1 --> primera prueba empieza vacía, recibe un nodo al final,
+// Lo anterior debe imprimir true, false, Vacunación, Vacunación, 1 --> primera prueba empieza vacía, recibe un nodo al final,
 // Actualiza correctamente cabeza y cola y finalmente registra que tiene un elemento.
 
 
@@ -27,8 +39,8 @@ console.log("Cabeza:", lista.cabeza.dato);
 console.log("Cola:", lista.cola.dato);
 console.log("Tamaño:", lista.obtenerTamanio());
 
-// Lo anterior debe imprimir cabeza: vacunacion, cola: Limpieza dental, tamaño 3
-// Tati como puedes ver cabeza sigue apuntando a vacunacion porque lo que hicimos fue agregar nodos al final
+// Lo anterior debe imprimir cabeza: Vacunación, cola: Limpieza dental, tamaño 3
+// Tati como puedes ver cabeza sigue apuntando a Vacunación porque lo que hicimos fue agregar nodos al final
 
 
 lista.agregarAlInicio("Consulta inicial");

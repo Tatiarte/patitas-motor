@@ -1,4 +1,16 @@
-
+// Este archivo pertenece al MINIRETO 5 del día 2 ("La sala de espera"). Lo creé dentro de
+// la carpeta src/ para la cola FIFO de turnos: quien llega primero es atendido primero.
+//
+// Está construida con nodos (reutiliza Nodo), con referencias a frente y final:
+// - encolar(dato): agrega al final. O(1), sin ciclos.
+// - desencolar(): retira y devuelve el primero; null si está vacía. O(1), sin ciclos.
+//   Si la cola queda vacía, frente y final vuelven a null.
+// - verFrente(): consulta el primero sin retirarlo. O(1)
+// - estaVacia() y tamanio(): O(1)
+// A diferencia de un arreglo con shift() (que mueve todos los elementos, O(n)),
+// desencolar aquí solo mueve la referencia frente.
+// La usa Recepcion (Mini Reto 6) con dos instancias: urgencias y generales.
+// Se prueba en: node pruebas/cola.js y se compara con un arreglo en node pruebas/comparacion.js
 const Nodo = require("./Nodo");
 
 class Cola {

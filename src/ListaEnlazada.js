@@ -1,3 +1,14 @@
+// Este archivo pertenece a los MINIRETOS 2 y 3 del día 1. Lo creé dentro de la carpeta src/
+// para la lista enlazada que guarda el historial clínico de cada mascota.
+//
+// - Mini Reto 2: propiedades cabeza, cola y tamanio; agregarAlInicio y agregarAlFinal en
+//   O(1) (sin ciclos), recorrer(callback), aArreglo(), estaVacia() y obtenerTamanio().
+// - Mini Reto 3: buscar(condicion), insertarDespuesDe(condicion, dato) y
+//   eliminar(condicion), cuidando los casos borde de cabeza, cola y lista vacía. O(n)
+// La usan RegistroClinico (Mini Reto 4) y, a través de él, Editor y simulacion.
+// Se prueba en: node pruebas/lista.js (reto 2) y node pruebas/eliminar.js (reto 3)
+//
+// Mis notas:
 // Este archivo lo cree porque aquí registre la clase class ListaEnlazada y agregue los diferentes métodos
 // Recuerda repasar nuevamente los condicionales en estos casos y el ciclo while para que comiences a aprender a construir el
 // código desde cero.

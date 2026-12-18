@@ -1,3 +1,16 @@
+// Este archivo pertenece al MINIRETO 1 del día 1 ("La consulta cero"). Lo creé dentro de
+// la carpeta pruebas/ para crear a mano el historial de Lola, una gata de 4 años.
+//
+// Qué hace:
+// 1. Crea tres nodos con sus atenciones: vacunación (02/02), control de peso (15/03)
+//    y limpieza dental (20/05).
+// 2. Los enlaza manualmente en orden cronológico y guarda el primero en cabeza.
+// 3. Recorre la cadena con while (actual !== null), sin índices ni arreglos, e
+//    imprime cada atención.
+// 4. Con otro recorrido calcula el costo total: $275.000.
+// El experimento del "enlace perdido" está explicado en la bitácora.
+// Para ejecutarlo: node pruebas/nodos.js
+
 const Nodo = require("../src/Nodo");
 
 
