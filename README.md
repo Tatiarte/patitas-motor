@@ -39,6 +39,10 @@ subcategorías, se recorre con funciones recursivas.
 - **Mini Reto 9:** catálogo de servicios anidado (categorías con servicios y
   subcategorías) y tres funciones recursivas que lo recorren a cualquier
   profundidad: `contarServicios`, `listarCatalogo` y `profundidad`.
+- **Mini Reto 10:** funciones recursivas para facturación: `buscarServicio` (con
+  retorno temprano), `rutaDeServicio` (por ejemplo, Patitas › Cirugías ›
+  Esterilización › Gata), `precioPaquete` (suma recursiva y 10 % de descuento
+  aplicado una sola vez) y `serviciosEnRango`.
 
 ## Requisitos
 
@@ -60,7 +64,8 @@ patitas-motor/
 │   ├── Recepcion.js        # Dos colas: urgencias y generales
 │   ├── simulacion.js       # Simulación integrada de la mañana del sábado
 │   ├── catalogo.js         # Catálogo de servicios (categorías anidadas)
-│   └── recorridos.js       # Funciones recursivas sobre el catálogo
+│   ├── recorridos.js       # Funciones recursivas sobre el catálogo
+│   └── facturacion.js      # Búsqueda, rutas, paquetes y rangos de precio
 ├── pruebas/
 │   ├── nodos.js            # Mini Reto 1: tres atenciones enlazadas a mano
 │   ├── lista.js            # Mini Reto 2: pruebas y seis casos de aceptación
@@ -68,7 +73,8 @@ patitas-motor/
 │   ├── cola.js             # Mini Reto 5: turnos de la sala de espera
 │   ├── comparacion.js      # Cola enlazada vs arreglo con 100.000 turnos
 │   ├── editor.js           # Mini Reto 7: secuencia de deshacer y rehacer
-│   └── catalogo.js         # Mini Reto 9: funciones recursivas sobre el catálogo
+│   ├── catalogo.js         # Mini Reto 9: funciones recursivas sobre el catálogo
+│   └── facturacion.js      # Mini Reto 10: búsquedas, rutas y paquetes
 ├── bitacora.md             # Diagramas, análisis y complejidad
 └── README.md
 ```
@@ -87,6 +93,7 @@ node pruebas/cola.js
 node pruebas/comparacion.js
 node pruebas/editor.js
 node pruebas/catalogo.js
+node pruebas/facturacion.js
 ```
 
 ## Resultados esperados
@@ -115,10 +122,10 @@ cola queda vacía (`frente` y `final` en `null`, `desencolar()` devuelve `null`)
 y un `assert` verifica el orden FIFO e imprime
 `✔ Orden FIFO correcto y cola vacía en estado válido`.
 
-**`comparacion.js`:** imprime en milisegundos el tiempo de encolar y de
+**`comparacion.js`:** imprime con `console.time` y en milisegundos el tiempo de encolar y de
 desencolar 100.000 turnos, con la cola enlazada y con un arreglo que usa
 `push` y `shift()`. Los tiempos varían según el equipo, pero al desencolar el
-arreglo resulta mucho más lento (en una corrida: 1,21 ms contra 589,40 ms).
+arreglo resulta mucho más lento (en una corrida: 1,13 ms contra 707,44 ms).
 
 **`simulacion.js`:** simula la mañana del sábado completa. Muestra el error
 simulado (la atención de Luna registrada en el historial de Toby) y su corrección
@@ -141,6 +148,14 @@ de profundidad, junto con el número de servicios (9) y la profundidad (3). Lueg
 agrega la subcategoría "Oftalmología" dentro de "Especializada", vuelve a imprimir
 y muestra 10 servicios y profundidad 4. Las tres funciones se actualizan sin
 cambiar su código, y los `assert` lo verifican.
+
+**`facturacion.js` (en `pruebas/`):** prueba cada función de facturación con un
+servicio del primer nivel, uno del nivel más profundo y uno que no existe. Muestra
+la ruta de "Gata" (`Patitas › Cirugías › Esterilización › Gata`), `null` para
+"Peluquería", el precio del paquete de Cirugías ($702.000), los cinco servicios entre
+$80.000 y $150.000 y, con un "catálogo espía", que `buscarServicio` deja de recorrer
+en cuanto encuentra el servicio. Al final compara el precio correcto de cada paquete
+con una versión incorrecta que aplica el descuento en cada llamada recursiva.
 
 ## Clases y métodos
 
@@ -245,6 +260,16 @@ base es implícito: una categoría sin subcategorías no hace más llamadas.
 
 `n` es la cantidad de categorías y servicios del catálogo: cada uno se visita una sola vez.
 
+### Facturación (`src/facturacion.js`)
+
+| Función | Qué hace | Complejidad |
+| --- | --- | --- |
+| `buscarServicio(categoria, nombre)` | Devuelve el servicio (`{ nombre, precio }`) o `null`; se detiene en cuanto lo encuentra | O(n) en el peor caso |
+| `rutaDeServicio(categoria, nombre)` | Devuelve la ruta completa como arreglo, o `null` | O(n · p), con p la profundidad |
+| `sumarServicios(categoria)` | Auxiliar recursiva: suma todos los precios, sin descuento | O(n) |
+| `precioPaquete(categoria)` | Suma con `sumarServicios` y aplica el 10 % de descuento una sola vez | O(n) |
+| `serviciosEnRango(categoria, min, max)` | Devuelve los servicios con precio entre `min` y `max` (incluidos), en cualquier nivel | O(n) |
+
 ## Conceptos practicados
 
 - Clases en JavaScript (`class`, `constructor`, `this`)
@@ -255,7 +280,7 @@ base es implícito: una categoría sin subcategorías no hace más llamadas.
 - Funciones como parámetros (callbacks)
 - Análisis de complejidad (O(1) y O(n))
 - Principio FIFO con una cola enlazada
-- Medición de tiempos con `performance.now()`
+- Medición de tiempos con `console.time` y `console.timeEnd`
 - Pruebas con `assert`
 - Recorrido con nodo anterior y nodo actual
 - Casos borde: cabeza, cola y lista vacía
@@ -276,6 +301,10 @@ base es implícito: una categoría sin subcategorías no hace más llamadas.
 - `for...of` combinado con llamadas recursivas
 - Traza de la pila de llamadas
 - Sangría con `" ".repeat()`
+- Recursión con retorno temprano
+- Construcción de rutas con arreglos mientras las llamadas regresan
+- Separar una función recursiva auxiliar de la función principal
+- Casos borde en recursión: elemento inexistente y categoría vacía
 
 ## Bitácora
 
@@ -289,4 +318,6 @@ resultado de la simulación, la traza de las dos pilas del deshacer y rehacer
 paso a paso, la tabla de las estructuras del motor (principio, uso en Patitas y
 complejidad) y la corrección del error de registro con deshacer. Del catálogo
 están el diseño de cada función recursiva (caso base, reducción y combinación) y
-la traza de la pila de llamadas de `contarServicios` sobre "Cirugías".
+la traza de la pila de llamadas de `contarServicios` sobre "Cirugías". De la
+facturación están el diseño de cada función, sus complejidades y la explicación, con
+números, del error de aplicar el descuento en cada llamada recursiva.

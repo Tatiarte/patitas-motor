@@ -1,5 +1,4 @@
- 
-## Proyecto Patitas-Motor
+# Proyecto Patitas-Motor
 
 ## Mini Reto 1
 
@@ -53,7 +52,7 @@ alcanza a ver 1 de los 3 nodos.
 **¿Por qué pasa?**
 Un recorrido solo puede llegar a los nodos que están conectados en cadena desde
 la cabeza. Control de peso y Limpieza dental siguen conectados entre sí, pero ya
-no hay ningún camino desde `cabeza` hasta ellos, así que quedan desarticulados.
+no hay ningún camino desde `cabeza` hasta ellos, así que quedan desconectados.
 
 **¿Se pierden de la memoria?**
 En este caso no, porque en nodos.js todavía tenemos las variables `controlPeso` y
@@ -127,12 +126,12 @@ Después:  cabeza → [A] → [B] → [C] → [D] → null
 | Final, un nodo A, agregar B | A | B | 2 |
 | Final, A → B → C, agregar D | A | D | 4 |
 
-#### Resultados luego del análisis:
+#### Resultados luego del análisis
 1. Lista vacía: cabeza y cola comienzan en null. Al agregar el primer nodo, ambas referencias apuntan al mismo nodo.
 2. Inserción al inicio: el nuevo nodo apunta a la antigua cabeza y luego cabeza se actualiza. La cola no cambia, excepto cuando la lista estaba vacía.
 3. Inserción al final: la antigua cola conecta su propiedad siguiente con el nuevo nodo y luego cola se actualiza. La cabeza no cambia, excepto cuando la lista estaba vacía.
 
-#### Complegidad algoritmica:
+#### Complejidad algorítmica
 
 - agregarAlInicio(): O(1), porque no recorre la lista.
 - agregarAlFinal(): O(1), porque tenemos una referencia directa a la cola.
@@ -146,55 +145,6 @@ Después:  cabeza → [A] → [B] → [C] → [D] → null
 | recorrer() | $O(n)$ | Visita todos los nodos. |
 | aArreglo() | $O(n)$ | Recorre todos los nodos y agrega sus datos al arreglo. |
 
-
-### día 2: 
-
-Cola- Recepcion - Pila - Editor - Simulacion
-
-Recorrido de hoy
-la pila --- la cola --- tipos de cola --- pila vs cola (comparación)
-
-Las pilas y las colas son estructuras lineales como la lista enlazada pero con reglas estrictas de cómo entran y salen los elementos:
-Empezamos por la PILA, que sigue el principio LIFO: el último en entrar es el primero en salir.
-
-Pensemos en una pila de platos, el ultimo que pongo es el primero que retiro. 
-
-La pila tiene tres operaciones:
-
-1. Push() inserta un elemento en la parte superior. Si hago push de 10, 20, 30, entonces 30 queda arriba
-2. pop() elimina el elemento de arriba, o sea el 30 para el caso del ejemplo 
-3. peek() mira el elemento superior sin eliminarlo.
-
-Las tres son O(1) --> Tiempo constante
-
-Las pilas están en la evaluacion de expresiones matematicas, algoritmos de retroceso, historial de navegador, en la pila de llamadas de funciones y en el deshacer y rehacer de los editores.
-
-Cola
-Sigue el principio de FIFO --> el primero en entrar es el primero en salir
-como la fila en un banco, la primera de la fila es la primera en ser atendida
-sus operaciones:
-1. enqueue (x) Inserta un elemento al final de la cola
-2. dequeue() Elimina el primero, el mas antiguo
-3. front() Mira el primero sin sacarlo
-
-Tambien son O(1) por eso las colas son tan eficientes
-
-Tres tipos de colas:
-Cola simple: sigue estrictamente el principio FIFO
-Cola circular: el último elemento se conecta con el inicio para aprovechar mejor la memoria
-Cola de prioridad: los elementos no se procesan por orden de llegada sino por su prioridad.
-
-Pila es LIFO se inserta con push se elimina con pop y el uso comun con Backtracking
-COLA es FIFO se inserta con enqueue se elimina con dequeue y el uso común en Gestión de procesos
-
-A la recepción en el minireto 5 construimos la sala de espera, una clase cola con referencias al frente y al final reutilizando la clase nodo, encolar y desencolar no pueden tener ciclos y la comparas con un arreglo. Un arreglo con shift() funciona pero cada shift mueve todos los elementos, midelo con 100.000 turnos en las dos implementaciones (console.time) 
-
-Minireto 6, urgencias primero
-La recepcion tiene dos colas: urgencias y generales
-Urgencias se atienden antes que cualquier consulta general pero en cualquier tipo se respeta el orden de llegada.
-Se prueba con la mañana del sabado 7 mascoras 1 consultorio y 20 minutos por atención
-
-Toby entra a las 8, a las 8:20 consultorio queda libre, estan esperando a Max que llego a las 8:05 y Luna a urgencias a las 8:10 quién sigue? sigue luna porque es una urgencia y va primero, el resto de la mañana lo calculo yo en la bitácora a mano
 
 ## Mini Reto 3
 
@@ -295,6 +245,50 @@ Para ese caso hay dos opciones:
 
 Lo dejo anotado como mejora para una versión futura.
 
+## Notas de estudio: pilas y colas
+
+Las pilas y las colas son estructuras lineales, como la lista enlazada, pero con
+reglas estrictas sobre cómo entran y salen los elementos.
+
+#### Pila (LIFO)
+
+El último en entrar es el primero en salir, como una pila de platos: el último que
+pongo es el primero que retiro. Sus operaciones son:
+
+1. `push(x)`: inserta un elemento en la parte superior. Si hago push de 10, 20 y 30,
+   el 30 queda arriba.
+2. `pop()`: elimina el elemento de arriba (el 30 en el ejemplo).
+3. `peek()`: consulta el elemento de arriba sin eliminarlo.
+
+Las tres son O(1), es decir, de tiempo constante. Las pilas se usan en la evaluación
+de expresiones matemáticas, los algoritmos de retroceso (*backtracking*), el
+historial del navegador, la pila de llamadas de funciones y el deshacer y rehacer de
+los editores.
+
+#### Cola (FIFO)
+
+El primero en entrar es el primero en salir, como la fila de un banco: la primera
+persona de la fila es la primera en ser atendida. Sus operaciones son:
+
+1. `enqueue(x)`: inserta un elemento al final de la cola.
+2. `dequeue()`: elimina el primero, el más antiguo.
+3. `front()`: consulta el primero sin sacarlo.
+
+También son O(1), y por eso las colas son tan eficientes.
+
+Hay tres tipos de colas:
+
+- **Cola simple:** sigue estrictamente el principio FIFO.
+- **Cola circular:** el último elemento se conecta con el inicio para aprovechar mejor la memoria.
+- **Cola de prioridad:** los elementos no se procesan por orden de llegada, sino por su prioridad.
+
+#### Pila vs. cola
+
+| Estructura | Principio | Insertar | Eliminar | Uso común |
+| --- | --- | --- | --- | --- |
+| Pila | LIFO | `push` | `pop` | Backtracking |
+| Cola | FIFO | `enqueue` | `dequeue` | Gestión de procesos |
+
 ## Mini Reto 5
 
 #### Estado de la cola
@@ -325,12 +319,12 @@ vuelven a `null`.
 
 | Implementación | Encolar (ms) | Desencolar (ms) |
 | --- | --- | --- |
-| Cola enlazada | 6,96 | 1,21 |
-| Arreglo (`push` y `shift`) | 4,66 | 589,40 |
+| Cola enlazada | 6,35 | 1,13 |
+| Arreglo (`push` y `shift`) | 1,88 | 707,44 |
 
-Medido con `performance.now()` en mi equipo; los tiempos varían entre ejecuciones.
+Medido con `console.time` y `console.timeEnd` en mi equipo; los tiempos varían entre ejecuciones.
 
-**Análisis:** desencolar 100.000 turnos fue unas 490 veces más lento con el
+**Análisis:** desencolar 100.000 turnos fue unas 600 veces más lento con el
 arreglo que con la cola enlazada. Eso coincide con la complejidad: `shift()` es
 $O(n)$ porque mueve todos los elementos, así que vaciar el arreglo completo
 cuesta $O(n^2)$, mientras que `desencolar()` en la cola enlazada es $O(1)$ y
@@ -392,12 +386,12 @@ cuenta como esperando. Por eso Simón (8:20) ya estaba esperando a las 8:20 y Ro
 
 Orden de atención: Toby, Luna, Kira, Rocky, Max, Simón, Nala.
 
-**Cálculo de los esperas** (inicio − llegada, en minutos desde las 00:00):
+**Cálculo de las esperas** (inicio − llegada, en minutos desde las 00:00):
 
+- Toby: 480 − 480 = 0
 - Luna: 500 − 490 = 10
 - Kira: 520 − 505 = 15
 - Rocky: 540 − 540 = 0
-- Toby: 480 − 480 = 0
 - Max: 560 − 485 = 75
 - Simón: 580 − 500 = 80
 - Nala: 600 − 520 = 80
@@ -575,7 +569,7 @@ La atención de Luna se registra por equivocación en el historial de Toby:
 | --- | --- | --- | --- | --- | --- |
 | 1 | agregar atención de Toby (correcta) | [Toby] | (no existe) | [agregar Toby] | [] |
 | 2 | agregar atención de Luna en Toby (error) | [Toby, Luna] | (no existe) | [agregar Luna, agregar Toby] | [] |
-| 3 | detectar que no está en Luna y deshacer | [Toby] | (no existe) | [agregar Toby] | [agregar Luna] |
+| 3 | detectar el error y deshacer | [Toby] | (no existe) | [agregar Toby] | [agregar Luna] |
 | 4 | agregar atención de Luna (correcta) | [Toby] | [Luna] | [agregar Luna, agregar Toby] | [] |
 
 En el paso 4 la pila rehacer se vacía: la acción equivocada ya no se puede rehacer.
@@ -788,6 +782,138 @@ El resultado del programa **coincide con los criterios del reto**:
   recursión recorre cualquier profundidad y no depende de cuántos niveles haya.
 - **Sin ciclos anidados de profundidad fija:** cada función tiene un solo `for...of`
   que se llama a sí misma sobre las subcategorías.
+
+Al coincidir todos los resultados no hubo errores que documentar (síntoma, hipótesis y
+corrección).
+
+## Mini Reto 10
+
+#### Funciones de facturación
+
+Las cuatro funciones están en `src/facturacion.js` y se prueban con
+`pruebas/facturacion.js`. Todas reciben una categoría con la forma del catálogo del
+Mini Reto 9, así que sirven para el catálogo completo o para cualquier rama.
+
+#### Diseño de las funciones recursivas
+
+| Función | Caso base | Reducción | Combinación |
+| --- | --- | --- | --- |
+| `buscarServicio` | Si el servicio está en la categoría, lo devuelve. Si no está y no hay subcategorías, devuelve `null`. | Busca en cada subcategoría. | Devuelve el primer resultado distinto de `null` y **no sigue** con las demás ramas (retorno temprano). |
+| `rutaDeServicio` | Si el servicio está en la categoría, devuelve `[categoría, servicio]`. Si no está y no hay subcategorías, devuelve `null`. | Pide la ruta a cada subcategoría. | Si una subcategoría devuelve una ruta, le antepone el nombre de la categoría actual. La ruta se arma de adentro hacia afuera mientras las llamadas regresan. |
+| `sumarServicios` (auxiliar) | Sin subcategorías, devuelve la suma de sus propios servicios. | Suma cada subcategoría. | Suma los servicios propios y los totales de las subcategorías. **No aplica descuento.** |
+| `precioPaquete` (principal) | No es recursiva. | Llama una sola vez a `sumarServicios`. | Aplica el 10 % de descuento una sola vez, al final. |
+| `serviciosEnRango` | Sin subcategorías, devuelve sus servicios con precio entre `min` y `max`. | Pide los servicios en rango a cada subcategoría. | Junta en un solo arreglo los propios y los de todas las subcategorías. Aquí no hay retorno temprano: hay que revisar todo. |
+
+#### Complejidad
+
+| Función | Complejidad | ¿Por qué? |
+| --- | --- | --- |
+| `buscarServicio` | $O(n)$ en el peor caso | Si el servicio no existe o es el último, visita todo; si lo encuentra antes, para. |
+| `rutaDeServicio` | $O(n \cdot p)$ | Visita como máximo todo el catálogo y, al volver, copia la ruta en cada uno de los `p` niveles. |
+| `precioPaquete` | $O(n)$ | `sumarServicios` visita cada categoría y servicio una vez; el descuento es O(1). |
+| `serviciosEnRango` | $O(n)$ | Siempre visita todo el catálogo. |
+
+`n` es la cantidad de categorías y servicios, y `p` es la profundidad del catálogo.
+
+#### ¿Cómo sé que `buscarServicio` se detiene al encontrar?
+
+En la prueba uso un "catálogo espía": una copia que anota el nombre de cada categoría
+cuyos servicios se leen. Al buscar "Dermatología" solo se visitan Patitas, Consultas y
+Especializada; Cirugías y Vacunas no se tocan. Al buscar "Peluquería", que no existe,
+se visitan las 7 categorías.
+
+#### El error más común: aplicar el descuento en cada llamada recursiva
+
+Si el `* 0.9` se pone dentro de la función recursiva, cada nivel vuelve a descontar
+el 10 % sobre un valor que ya venía descontado. Con "Cirugías":
+
+| Llamada | Cálculo incorrecto | Resultado |
+| --- | --- | --- |
+| Esterilización | (280.000 + 350.000) × 0,9 | 567.000 |
+| Limpieza dental | 150.000 × 0,9 | 135.000 |
+| Cirugías | (0 + 567.000 + 135.000) × 0,9 | **631.800** |
+
+El resultado correcto es 780.000 × 0,9 = **702.000**. La versión incorrecta cobra
+**70.200 menos**: en la práctica aplica un 19 % de descuento (0,9 × 0,9 = 0,81), no un 10 %.
+
+**¿Por qué es incorrecto?** El descuento es una regla del paquete, no de cada
+subcategoría. Cada servicio debería descontarse una sola vez, pero con el error se
+descuenta una vez por cada nivel que lo contiene: Gata recibe dos descuentos dentro de
+Cirugías. Cuanto más profundo está un servicio, más descuento recibe:
+
+| Paquete | Correcto | Incorrecto | Diferencia |
+| --- | --- | --- | --- |
+| Vacunas (1 nivel) | 117.000 | 117.000 | 0 |
+| Consultas (2 niveles) | 351.000 | 329.400 | 21.600 |
+| Cirugías (2 niveles) | 702.000 | 631.800 | 70.200 |
+| Catálogo completo (3 niveles) | 1.170.000 | 970.380 | 199.620 |
+
+Con Vacunas el error no se nota porque hay una sola llamada, y por eso es fácil que
+pase desapercibido si solo se prueba con una categoría sin subcategorías.
+
+**La solución** es separar las responsabilidades: `sumarServicios` (recursiva) solo
+suma, y `precioPaquete` (no recursiva) aplica el descuento una vez sobre el total.
+
+#### Resultado del programa
+
+```
+=== 1. buscarServicio ===
+Primer nivel  (Consulta general): { nombre: 'Consulta general', precio: 60000 }
+Más profundo  (Gata): { nombre: 'Gata', precio: 280000 }
+No existe     (Peluquería): null
+Categorías visitadas para encontrar Dermatología: [ 'Patitas', 'Consultas', 'Especializada' ]
+Categorías visitadas buscando Peluquería: 7
+✔ buscarServicio encuentra, devuelve null si no existe y se detiene al encontrar
+
+=== 2. rutaDeServicio ===
+Primer nivel  (Consulta general): Patitas › Consultas › Consulta general
+Más profundo  (Gata): Patitas › Cirugías › Esterilización › Gata
+No existe     (Peluquería): null
+✔ rutaDeServicio devuelve la ruta completa o null
+
+=== 3. precioPaquete (10 % de descuento una sola vez) ===
+Vacunas: suma $130.000 → paquete $117.000
+Esterilización: suma $630.000 → paquete $567.000
+Cirugías: suma $780.000 → paquete $702.000
+Patitas: suma $1.300.000 → paquete $1.170.000
+Sin servicios: suma $0 → paquete $0
+✔ precioPaquete de Cirugías es $702.000 (780.000 con 10 % de descuento)
+
+=== 4. serviciosEnRango ===
+Primer nivel  (40.000–50.000): [ 'Rabia' ]
+Más profundo  (250.000–400.000): [ 'Gata', 'Perra' ]
+Sin resultados (1–1.000): []
+Criterio      (80.000–150.000): [
+  'Consulta a domicilio',
+  'Dermatología',
+  'Cardiología',
+  'Con anestesia',
+  'Triple felina'
+]
+✔ serviciosEnRango(catalogo, 80000, 150000) devuelve los cinco servicios correctos
+
+=== 5. El error del descuento repetido ===
+Vacunas: correcto $117.000 | incorrecto $117.000 | diferencia $0
+Cirugías: correcto $702.000 | incorrecto $631.800 | diferencia $70.200
+Consultas: correcto $351.000 | incorrecto $329.400 | diferencia $21.600
+Patitas: correcto $1.170.000 | incorrecto $970.380 | diferencia $199.620
+✔ Con subcategorías, la versión incorrecta cobra de menos
+```
+
+#### Comparación
+
+El resultado del programa **coincide con los criterios del reto**:
+
+- **`rutaDeServicio`:** con "Gata" devuelve `["Patitas", "Cirugías", "Esterilización", "Gata"]`
+  y con "Peluquería" devuelve `null`.
+- **`precioPaquete`:** "Cirugías" da $702.000 (780.000 con 10 % de descuento).
+- **`buscarServicio`:** deja de recorrer en cuanto encuentra el servicio (lo comprueba
+  el catálogo espía).
+- **`serviciosEnRango(catalogo, 80000, 150000)`:** devuelve los cinco servicios correctos:
+  Consulta a domicilio, Dermatología, Cardiología, Con anestesia y Triple felina.
+- **Tres casos por función:** cada una se probó con un servicio (o categoría) del primer
+  nivel, uno del nivel más profundo y uno que no existe (o una categoría vacía).
+- **El error del descuento repetido** quedó explicado con números.
 
 Al coincidir todos los resultados no hubo errores que documentar (síntoma, hipótesis y
 corrección).
