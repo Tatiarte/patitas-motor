@@ -5,7 +5,7 @@
 // Para ejecutarlo: node pruebas/editor.js
 
 const assert = require("node:assert");
-const Editor = require("../src/Editor");
+const Editor = require("../src/dominio/Editor");
 
 const editor = new Editor();
 const MASCOTA = "Lola";

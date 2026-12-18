@@ -4,8 +4,8 @@
 // Para ejecutarlo: node pruebas/catalogo.js
 
 const assert = require("node:assert");
-const catalogo = require("../src/catalogo");
-const { contarServicios, listarCatalogo, profundidad } = require("../src/recorridos");
+const catalogo = require("../src/dominio/catalogo");
+const { contarServicios, listarCatalogo, profundidad } = require("../src/dominio/recorridos");
 
 console.log("=== Catálogo original ===");
 listarCatalogo(catalogo);

@@ -8,7 +8,7 @@
 // elementos (O(n) por operación, O(n²) en total). Los números y el análisis están en la
 // bitácora. Los tiempos cambian un poco en cada ejecución.
 // Para ejecutarlo: node pruebas/comparacion.js
-const Cola = require("../src/Cola");
+const Cola = require("../src/estructuras/Cola");
 
 const cantidad = 100000;
 

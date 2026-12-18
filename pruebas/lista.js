@@ -14,7 +14,7 @@
 // tales como estaVacia, AgregarInicio y AgregarFinal, obtenerTamanio, recorrer(callback) y aArreglo.
 // Pendiente: hacer resumen y probar en otros escenarios cómo implementar estos métodos a listas para que me quede bien clairitico
 
-const ListaEnlazada = require("../src/ListaEnlazada");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
 
 const lista = new ListaEnlazada();
 

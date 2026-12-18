@@ -20,14 +20,14 @@
 // Para ejecutarlo: node pruebas/facturacion.js
 
 const assert = require("node:assert");
-const catalogo = require("../src/catalogo");
+const catalogo = require("../src/dominio/catalogo");
 const {
     buscarServicio,
     rutaDeServicio,
     sumarServicios,
     precioPaquete,
     serviciosEnRango
-} = require("../src/facturacion");
+} = require("../src/dominio/facturacion");
 
 const [consultas, cirugias, vacunas] = catalogo.subcategorias;
 const esterilizacion = cirugias.subcategorias[0];

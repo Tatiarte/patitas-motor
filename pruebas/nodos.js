@@ -11,7 +11,7 @@
 // El experimento del "enlace perdido" está explicado en la bitácora.
 // Para ejecutarlo: node pruebas/nodos.js
 
-const Nodo = require("../src/Nodo");
+const Nodo = require("../src/estructuras/Nodo");
 
 
 // Atención 1

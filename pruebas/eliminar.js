@@ -5,7 +5,7 @@
 
 
 const assert = require("node:assert");
-const ListaEnlazada = require("../src/ListaEnlazada");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
 
 function armar(...datos) {
     const lista = new ListaEnlazada();

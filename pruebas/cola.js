@@ -8,7 +8,7 @@
 //    vacía devuelve null sin errores.
 // Para ejecutarlo: node pruebas/cola.js
 const assert = require("node:assert");
-const Cola = require("../src/Cola");
+const Cola = require("../src/estructuras/Cola");
 
 const cola = new Cola();
 
