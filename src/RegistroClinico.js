@@ -10,7 +10,7 @@
 // - obtenerHistorial(mascota): devuelve la lista de esa mascota, o null si no existe.
 // - obtenerMascotas(): devuelve los nombres registrados, en orden de registro.
 
-const ListaEnlazada = require("./ListaEnlazada");
+const ListaEnlazada = require("../estructuras/ListaEnlazada");
 
 // RegistroClinico guarda un historial (ListaEnlazada) por mascota.
 // Usamos un Map donde la clave es el nombre de la mascota y el valor es su lista.

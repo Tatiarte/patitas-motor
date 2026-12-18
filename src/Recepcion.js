@@ -7,7 +7,7 @@
 //   esperando, las generales. Devuelve null si no hay nadie.
 // Dentro de cada cola se respeta el orden de llegada (FIFO).
 
-const Cola = require("./Cola");
+const Cola = require("../estructuras/Cola");
 
 class Recepcion {
     constructor() {

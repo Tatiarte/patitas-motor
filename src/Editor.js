@@ -12,7 +12,7 @@
 // el mismo objeto de atención que se registró.
 
 const RegistroClinico = require("./RegistroClinico");
-const Pila = require("./Pila");
+const Pila = require("../estructuras/Pila");
 
 class Editor {
     constructor() {
