@@ -558,7 +558,7 @@ Los criterios se cumplen:
 Al coincidir ambos resultados no hubo errores que documentar (síntoma, hipótesis y
 corrección).
 
-### Mini Reto 8
+## Mini Reto 8
 
 #### Integración (v0.2)
 
@@ -666,3 +666,128 @@ corrección).
 
 `n` es la cantidad de nodos de la lista. En `Editor`, deshacer un agregar y rehacer un
 eliminar usan `ListaEnlazada.eliminar`, que debe buscar el nodo.
+
+## Mini Reto 9
+
+#### Catálogo
+
+El catálogo está en `src/catalogo.js` y cada categoría tiene la misma forma: `nombre`,
+`servicios` (con nombre y precio) y `subcategorias` (una lista de categorías con esa
+misma forma). Las funciones recursivas están en `src/recorridos.js` y se prueban con
+`pruebas/catalogo.js`.
+
+#### Diseño de las funciones recursivas
+
+| Función | Caso base | Reducción | Combinación |
+| --- | --- | --- | --- |
+| `contarServicios` | Si no tiene subcategorías, cuenta únicamente sus propios servicios. | Llama a la misma función para cada subcategoría. | Suma los servicios propios y los resultados de las subcategorías. |
+| `listarCatalogo` | Si no tiene subcategorías, imprime su nombre y sus servicios y termina. | Llama a la misma función para cada subcategoría, aumentando el nivel en 1. | Imprime primero el nombre y los servicios de la categoría, y después recorre sus subcategorías. |
+| `profundidad` | Si no tiene subcategorías, devuelve 1. | Llama a la misma función para cada subcategoría. | Se queda con la mayor profundidad encontrada y le suma 1. |
+
+#### Traza de la pila de llamadas: `contarServicios(Cirugías)`
+
+Datos de partida:
+
+- **Cirugías:** 0 servicios propios; subcategorías Esterilización y Limpieza dental.
+- **Esterilización:** 2 servicios (Gata y Perra); sin subcategorías.
+- **Limpieza dental:** 1 servicio (Con anestesia); sin subcategorías.
+
+| Paso | Evento | Pila (tope primero) | Total en curso |
+| --- | --- | --- | --- |
+| 1 | Entra `contarServicios(Cirugías)`. Cuenta 0 servicios propios. | [Cirugías] | Cirugías = 0 |
+| 2 | Cirugías llama a `contarServicios(Esterilización)`. | [Esterilización, Cirugías] | Cirugías = 0 |
+| 3 | Esterilización cuenta sus 2 servicios (Gata y Perra); no tiene subcategorías. | [Esterilización, Cirugías] | Esterilización = 2 |
+| 4 | Esterilización termina y devuelve 2; Cirugías lo suma. | [Cirugías] | Cirugías = 2 |
+| 5 | Cirugías llama a `contarServicios(Limpieza dental)`. | [Limpieza dental, Cirugías] | Cirugías = 2 |
+| 6 | Limpieza dental cuenta su 1 servicio (Con anestesia); no tiene subcategorías. | [Limpieza dental, Cirugías] | Limpieza dental = 1 |
+| 7 | Limpieza dental termina y devuelve 1; Cirugías lo suma. | [Cirugías] | Cirugías = 3 |
+| 8 | Cirugías termina y devuelve el resultado final. | [] | 3 |
+
+**Resultados de la traza:**
+
+- Servicios propios de Cirugías: 0.
+- Servicios de Esterilización: 2.
+- Servicios de Limpieza dental: 1.
+- Total de servicios de Cirugías: 3.
+- Altura máxima de la pila: 2 llamadas simultáneas.
+
+**Nota:** la columna "Total en curso" muestra lo que lleva contabilizado la llamada que
+está en el tope en ese momento. Mientras una subcategoría se ejecuta, Cirugías conserva
+su total parcial (0 o 2) hasta recibir su resultado.
+
+La pila crece cuando una categoría llama a una subcategoría y se achica cuando esa
+llamada devuelve su valor, igual que la pila de deshacer del Mini Reto 7.
+
+#### Resultado del programa
+
+```
+=== Catálogo original ===
+Patitas
+  Consultas
+    - Consulta general: $60.000
+    - Consulta a domicilio: $90.000
+    Especializada
+      - Dermatología: $110.000
+      - Cardiología: $130.000
+  Cirugías
+    Esterilización
+      - Gata: $280.000
+      - Perra: $350.000
+    Limpieza dental
+      - Con anestesia: $150.000
+  Vacunas
+    - Rabia: $45.000
+    - Triple felina: $85.000
+
+Servicios: 9
+Profundidad: 3
+
+=== Después de agregar Oftalmología ===
+Patitas
+  Consultas
+    - Consulta general: $60.000
+    - Consulta a domicilio: $90.000
+    Especializada
+      - Dermatología: $110.000
+      - Cardiología: $130.000
+      Oftalmología
+        - Examen de ojos: $95.000
+  Cirugías
+    Esterilización
+      - Gata: $280.000
+      - Perra: $350.000
+    Limpieza dental
+      - Con anestesia: $150.000
+  Vacunas
+    - Rabia: $45.000
+    - Triple felina: $85.000
+
+Servicios: 10
+Profundidad: 4
+
+✔ Las tres funciones se actualizaron sin cambiar su código
+```
+
+#### Comparación
+
+El resultado del programa **coincide con los criterios del reto**:
+
+| Medida | Catálogo original | Con Oftalmología |
+| --- | --- | --- |
+| Servicios (`contarServicios`) | 9 | 10 |
+| Profundidad (`profundidad`) | 3 | 4 |
+
+- **`contarServicios`:** devuelve 9 con el catálogo original y 10 después de agregar
+  el examen de ojos, que es un servicio nuevo.
+- **`profundidad`:** pasa de 3 a 4 porque Oftalmología queda dentro de Especializada,
+  que a su vez está dentro de Consultas. La rama más larga ganó un nivel.
+- **`listarCatalogo`:** muestra la jerarquía completa con la sangría correcta
+  (2 espacios por nivel). Oftalmología aparece al nivel 3 y su servicio un nivel más
+  adentro.
+- **Sin cambiar el código:** las tres funciones se actualizaron solas, porque la
+  recursión recorre cualquier profundidad y no depende de cuántos niveles haya.
+- **Sin ciclos anidados de profundidad fija:** cada función tiene un solo `for...of`
+  que se llama a sí misma sobre las subcategorías.
+
+Al coincidir todos los resultados no hubo errores que documentar (síntoma, hipótesis y
+corrección).

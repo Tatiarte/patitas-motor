@@ -5,7 +5,8 @@ médica se guarda como un nodo que apunta a la siguiente, formando una lista
 enlazada construida desde cero en JavaScript. Sobre la misma base de nodos se
 construyen también la cola de turnos de la sala de espera, la recepción con
 prioridad para urgencias y la pila que permite deshacer y rehacer cambios en
-los historiales.
+los historiales. El catálogo de servicios, anidado en categorías y
+subcategorías, se recorre con funciones recursivas.
 
 ## Estado actual
 
@@ -34,7 +35,10 @@ los historiales.
 - **Mini Reto 8 (v0.2):** simulación completa de la mañana del sábado que integra
   `Recepcion`, `Editor`, `RegistroClinico` y `ListaEnlazada`: cada atención
   terminada queda en el historial de su mascota, un error de registro se corrige
-  con deshacer, y llamar al siguiente con la sala vacía muestra un aviso sin fallar.  
+  con deshacer, y llamar al siguiente con la sala vacía muestra un aviso sin fallar.
+- **Mini Reto 9:** catálogo de servicios anidado (categorías con servicios y
+  subcategorías) y tres funciones recursivas que lo recorren a cualquier
+  profundidad: `contarServicios`, `listarCatalogo` y `profundidad`.
 
 ## Requisitos
 
@@ -54,14 +58,17 @@ patitas-motor/
 │   ├── Editor.js           # Deshacer y rehacer sobre el RegistroClinico
 │   ├── reporte.js          # Reporte de historiales de las mascotas
 │   ├── Recepcion.js        # Dos colas: urgencias y generales
-│   └── simulacion.js       # Simulación de la mañana del sábado
+│   ├── simulacion.js       # Simulación integrada de la mañana del sábado
+│   ├── catalogo.js         # Catálogo de servicios (categorías anidadas)
+│   └── recorridos.js       # Funciones recursivas sobre el catálogo
 ├── pruebas/
 │   ├── nodos.js            # Mini Reto 1: tres atenciones enlazadas a mano
 │   ├── lista.js            # Mini Reto 2: pruebas y seis casos de aceptación
 │   ├── eliminar.js         # Mini Reto 3: casos borde de eliminar e insertar
 │   ├── cola.js             # Mini Reto 5: turnos de la sala de espera
 │   ├── comparacion.js      # Cola enlazada vs arreglo con 100.000 turnos
-│   └── editor.js           # Mini Reto 7: secuencia de deshacer y rehacer
+│   ├── editor.js           # Mini Reto 7: secuencia de deshacer y rehacer
+│   └── catalogo.js         # Mini Reto 9: funciones recursivas sobre el catálogo
 ├── bitacora.md             # Diagramas, análisis y complejidad
 └── README.md
 ```
@@ -79,6 +86,7 @@ node pruebas/eliminar.js
 node pruebas/cola.js
 node pruebas/comparacion.js
 node pruebas/editor.js
+node pruebas/catalogo.js
 ```
 
 ## Resultados esperados
@@ -127,6 +135,12 @@ el historial y el estado de las dos pilas (tope primero). El último rehacer no
 cambia nada, porque agregar C vació la pila de rehacer. Al final, un `assert`
 comprueba que deshacer y rehacer con las pilas vacías no producen errores e
 imprime `✔ El último rehacer no hizo nada y deshacer/rehacer en vacío no fallan`.
+
+**`catalogo.js` (en `pruebas/`):** imprime el catálogo con sangría según el nivel
+de profundidad, junto con el número de servicios (9) y la profundidad (3). Luego
+agrega la subcategoría "Oftalmología" dentro de "Especializada", vuelve a imprimir
+y muestra 10 servicios y profundidad 4. Las tres funciones se actualizan sin
+cambiar su código, y los `assert` lo verifican.
 
 ## Clases y métodos
 
@@ -216,6 +230,21 @@ Propiedades: `registro` (un `RegistroClinico`), `pilaDeshacer` y `pilaRehacer`
 `deshacer` y `rehacer` dependen de la acción que revierten: deshacer un
 agregar o rehacer un eliminar usan `ListaEnlazada.eliminar`, que es O(n).
 
+### Catálogo y funciones recursivas
+
+`src/catalogo.js` exporta el catálogo. Cada categoría tiene `nombre`, `servicios`
+(con nombre y precio) y `subcategorias` (una lista de categorías con la misma
+forma). `src/recorridos.js` exporta tres funciones recursivas; en las tres el caso
+base es implícito: una categoría sin subcategorías no hace más llamadas.
+
+| Función | Qué hace | Complejidad |
+| --- | --- | --- |
+| `contarServicios(categoria)` | Cuenta los servicios de la categoría y de todas sus subcategorías | O(n) |
+| `listarCatalogo(categoria, nivel)` | Imprime el catálogo con sangría según el nivel y el precio de cada servicio | O(n) |
+| `profundidad(categoria)` | Devuelve cuántos niveles tiene el catálogo (la raíz es el nivel 1) | O(c), con c categorías |
+
+`n` es la cantidad de categorías y servicios del catálogo: cada uno se visita una sola vez.
+
 ## Conceptos practicados
 
 - Clases en JavaScript (`class`, `constructor`, `this`)
@@ -243,6 +272,10 @@ agregar o rehacer un eliminar usan `ListaEnlazada.eliminar`, que es O(n).
 - Integración de colas, pilas y listas enlazadas en una sola simulación
 - Corrección de errores con deshacer sobre datos reales
 - Validación de casos borde (sala vacía) sin que el programa falle
+- Recursión sobre objetos anidados: caso base, reducción y combinación
+- `for...of` combinado con llamadas recursivas
+- Traza de la pila de llamadas
+- Sangría con `" ".repeat()`
 
 ## Bitácora
 
@@ -252,6 +285,8 @@ de cada método, la tabla comparativa entre lista enlazada y arreglo y la
 limitación de `buscar` están en [`bitacora.md`](bitacora.md). También están el
 diagrama de la cola, la medición con 100.000 turnos, la complejidad de la cola
 frente al arreglo, el cálculo manual de la mañana del sábado comparado con el
-resultado de la simulación y la traza de las dos pilas del deshacer y rehacer
-paso a paso. También están la tabla de las estructuras del motor (principio, uso en Patitas y
-complejidad) y la corrección del error de registro con deshacer.
+resultado de la simulación, la traza de las dos pilas del deshacer y rehacer
+paso a paso, la tabla de las estructuras del motor (principio, uso en Patitas y
+complejidad) y la corrección del error de registro con deshacer. Del catálogo
+están el diseño de cada función recursiva (caso base, reducción y combinación) y
+la traza de la pila de llamadas de `contarServicios` sobre "Cirugías".
