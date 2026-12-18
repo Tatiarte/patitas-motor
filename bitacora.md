@@ -1,7 +1,7 @@
  
 ## Proyecto Patitas-Motor
 
-### Mini Reto 1
+## Mini Reto 1
 
 Estado inicial de la lista:
 
@@ -66,7 +66,7 @@ Es lo que dijo la directora médica: "si alguien saca una hoja, ya no sabemos qu
 pasó después". Al perder un enlace, las atenciones siguientes no se borran de
 inmediato, pero el historial ya no puede llegar a ellas.
 
-### Mini Reto 2
+## Mini Reto 2
 
 ```
 cabeza                         cola
@@ -147,7 +147,7 @@ Después:  cabeza → [A] → [B] → [C] → [D] → null
 | aArreglo() | $O(n)$ | Recorre todos los nodos y agrega sus datos al arreglo. |
 
 
-## día 2: 
+### día 2: 
 
 Cola- Recepcion - Pila - Editor - Simulacion
 
@@ -439,6 +439,121 @@ Los criterios se cumplen:
 - Ninguna consulta general se atendió mientras había una urgencia esperando. Max, Simón
   y Nala esperaron hasta que Luna, Kira y Rocky fueron atendidos.
 - Dentro de cada tipo se respetó el orden de llegada.
+
+Al coincidir ambos resultados no hubo errores que documentar (síntoma, hipótesis y
+corrección).
+
+## Mini Reto 7
+
+#### Pila con nodos o con arreglo
+
+Construí `Pila` con nodos: reutiliza `Nodo` igual que `Cola`, y `apilar` y
+`desapilar` son O(1) siempre, sin redimensionar. Un arreglo con `push` y `pop`
+también serviría, pero `push` es O(1) solo amortizado.
+
+#### Complejidad de la pila
+
+| Operación | Complejidad | ¿Por qué? |
+| --- | --- | --- |
+| apilar() | $O(1)$ | El nuevo nodo apunta al tope y el tope se actualiza. |
+| desapilar() | $O(1)$ | El tope avanza al siguiente nodo. |
+| verTope() | $O(1)$ | Consulta el tope. |
+| estaVacia() | $O(1)$ | Compara el tope con null. |
+| tamanio() | $O(1)$ | Devuelve una variable. |
+| vaciar() | $O(1)$ | Pone el tope en null y la cantidad en 0. |
+
+#### Cómo funciona el deshacer y rehacer
+
+El `Editor` usa dos pilas: `pilaDeshacer` y `pilaRehacer`. Cada acción (agregar o
+eliminar) se guarda como un objeto que sabe cómo revertirse (`revertir`) y cómo
+volver a aplicarse (`aplicar`).
+
+- **Agregar o eliminar:** se ejecuta la operación, la acción se apila en deshacer y
+  la pila rehacer se vacía.
+- **Deshacer:** la acción del tope de deshacer sale, se revierte y se apila en rehacer.
+- **Rehacer:** la acción del tope de rehacer sale, se vuelve a aplicar y se apila en deshacer.
+
+La pila rehacer se vacía con cualquier acción nueva porque el futuro que se había
+deshecho ya no existe: si después de deshacer hago algo distinto, rehacer lo anterior
+dejaría el historial inconsistente.
+
+#### Traza de la secuencia
+
+Secuencia: agregar A, agregar B, eliminar A, deshacer, deshacer, rehacer, agregar C, rehacer.
+
+| Paso | Acción | Historial | Pila deshacer (tope → base) | Pila rehacer (tope → base) |
+| --- | --- | --- | --- | --- |
+| 1 | agregar A | [A] | [agregar A] | [] |
+| 2 | agregar B | [A, B] | [agregar B, agregar A] | [] |
+| 3 | eliminar A | [B] | [eliminar A, agregar B, agregar A] | [] |
+| 4 | deshacer | [A, B] | [agregar B, agregar A] | [eliminar A] |
+| 5 | deshacer | [A] | [agregar A] | [agregar B, eliminar A] |
+| 6 | rehacer | [A, B] | [agregar B, agregar A] | [eliminar A] |
+| 7 | agregar C | [A, B, C] | [agregar C, agregar B, agregar A] | [] |
+| 8 | rehacer | [A, B, C] | [agregar C, agregar B, agregar A] | [] |
+
+
+**Observaciones:**
+
+1. **Paso 4:** al deshacer "eliminar A", A vuelve al historial en su posición original, antes de B.
+2. **Paso 5:** al deshacer "agregar B", B desaparece del historial y la acción pasa a la pila rehacer.
+3. **Paso 7:** al agregar C, la pila rehacer se vacía. Se pierde "eliminar A" y ya no se puede recuperar.
+4. **Paso 8:** como la pila rehacer está vacía, rehacer no hace nada y el estado no cambia.
+
+#### Resultado del programa
+
+```
+1. agregar A
+   Historial: [ 'A' ]
+   Pila deshacer (tope primero): [ 'agregar A' ]
+   Pila rehacer  (tope primero): []
+2. agregar B
+   Historial: [ 'A', 'B' ]
+   Pila deshacer (tope primero): [ 'agregar B', 'agregar A' ]
+   Pila rehacer  (tope primero): []
+3. eliminar A
+   Historial: [ 'B' ]
+   Pila deshacer (tope primero): [ 'eliminar A', 'agregar B', 'agregar A' ]
+   Pila rehacer  (tope primero): []
+4. deshacer
+   Historial: [ 'A', 'B' ]
+   Pila deshacer (tope primero): [ 'agregar B', 'agregar A' ]
+   Pila rehacer  (tope primero): [ 'eliminar A' ]
+5. deshacer
+   Historial: [ 'A' ]
+   Pila deshacer (tope primero): [ 'agregar A' ]
+   Pila rehacer  (tope primero): [ 'agregar B', 'eliminar A' ]
+6. rehacer
+   Historial: [ 'A', 'B' ]
+   Pila deshacer (tope primero): [ 'agregar B', 'agregar A' ]
+   Pila rehacer  (tope primero): [ 'eliminar A' ]
+7. agregar C
+   Historial: [ 'A', 'B', 'C' ]
+   Pila deshacer (tope primero): [ 'agregar C', 'agregar B', 'agregar A' ]
+   Pila rehacer  (tope primero): []
+8. rehacer
+   Historial: [ 'A', 'B', 'C' ]
+   Pila deshacer (tope primero): [ 'agregar C', 'agregar B', 'agregar A' ]
+   Pila rehacer  (tope primero): []
+
+✔ El último rehacer no hizo nada y deshacer/rehacer en vacío no fallan
+```
+
+#### Comparación
+
+El resultado del programa **coincide con la traza manual** en los ocho pasos: el
+historial, la pila deshacer y la pila rehacer son iguales en cada uno.
+
+Los criterios se cumplen:
+
+- **Deshacer revierte exactamente la última acción y rehacer la vuelve a aplicar.**
+  En el paso 4, deshacer "eliminar A" devolvió A a su posición original (antes de B).
+  En el paso 6, rehacer volvió a aplicar "agregar B".
+- **Después de una acción nueva, rehacer no tiene efecto.** En el paso 7, agregar C
+  vació la pila rehacer (se perdió "eliminar A"), y en el paso 8 rehacer no cambió nada.
+- **Deshacer o rehacer con la pila vacía no produce errores.** Se comprobó con un
+  `Editor` nuevo: ambos devuelven `false` sin lanzar excepciones.
+- **Todas las operaciones de `Pila` son O(1).**
 
 Al coincidir ambos resultados no hubo errores que documentar (síntoma, hipótesis y
 corrección).

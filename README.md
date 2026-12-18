@@ -3,8 +3,9 @@
 Motor de historial clínico para la clínica veterinaria Patitas. Cada atención
 médica se guarda como un nodo que apunta a la siguiente, formando una lista
 enlazada construida desde cero en JavaScript. Sobre la misma base de nodos se
-construyen también la cola de turnos de la sala de espera y la recepción con
-prioridad para urgencias.
+construyen también la cola de turnos de la sala de espera, la recepción con
+prioridad para urgencias y la pila que permite deshacer y rehacer cambios en
+los historiales.
 
 ## Estado actual
 
@@ -27,6 +28,9 @@ prioridad para urgencias.
 - **Mini Reto 6:** clase `Recepcion` con dos colas (urgencias y generales) y
   simulación de la mañana del sábado con un solo consultorio, que calcula el
   orden de atención, la espera de cada mascota y los promedios por tipo.
+- **Mini Reto 7:** clase `Pila` (LIFO) construida con nodos y clase `Editor`,
+  que envuelve al `RegistroClinico` y permite deshacer y rehacer usando dos
+  pilas de acciones reversibles.
 
 ## Requisitos
 
@@ -41,7 +45,9 @@ patitas-motor/
 │   ├── Nodo.js             # Clase Nodo (dato y siguiente)
 │   ├── ListaEnlazada.js    # Lista con cabeza, cola y tamanio
 │   ├── Cola.js             # Cola FIFO con frente, final y cantidad
+│   ├── Pila.js             # Pila LIFO con tope y cantidad
 │   ├── RegistroClinico.js  # Un historial (ListaEnlazada) por mascota
+│   ├── Editor.js           # Deshacer y rehacer sobre el RegistroClinico
 │   ├── reporte.js          # Reporte de historiales de las mascotas
 │   ├── Recepcion.js        # Dos colas: urgencias y generales
 │   └── simulacion.js       # Simulación de la mañana del sábado
@@ -50,7 +56,8 @@ patitas-motor/
 │   ├── lista.js            # Mini Reto 2: pruebas y seis casos de aceptación
 │   ├── eliminar.js         # Mini Reto 3: casos borde de eliminar e insertar
 │   ├── cola.js             # Mini Reto 5: turnos de la sala de espera
-│   └── comparacion.js      # Cola enlazada vs arreglo con 100.000 turnos
+│   ├── comparacion.js      # Cola enlazada vs arreglo con 100.000 turnos
+│   └── editor.js           # Mini Reto 7: secuencia de deshacer y rehacer
 ├── bitacora.md             # Diagramas, análisis y complejidad
 └── README.md
 ```
@@ -67,6 +74,7 @@ node pruebas/lista.js
 node pruebas/eliminar.js
 node pruebas/cola.js
 node pruebas/comparacion.js
+node pruebas/editor.js
 ```
 
 ## Resultados esperados
@@ -107,6 +115,13 @@ urgencias (8,33 min, que el programa muestra redondeada como 8.3) y la de
 generales (58,75 min, mostrada como 58.8). Coincide con el cálculo manual de la
 bitácora.
 
+**`editor.js`:** ejecuta la secuencia agregar A, agregar B, eliminar A,
+deshacer, deshacer, rehacer, agregar C y rehacer. Después de cada paso imprime
+el historial y el estado de las dos pilas (tope primero). El último rehacer no
+cambia nada, porque agregar C vació la pila de rehacer. Al final, un `assert`
+comprueba que deshacer y rehacer con las pilas vacías no producen errores e
+imprime `✔ El último rehacer no hizo nada y deshacer/rehacer en vacío no fallan`.
+
 ## Clases y métodos
 
 ### `Nodo`
@@ -144,6 +159,20 @@ Propiedades: `frente`, `final`, `cantidad`.
 | `estaVacia()` | Indica si la cola está vacía | O(1) |
 | `tamanio()` | Devuelve la cantidad de elementos | O(1) |
 
+### `Pila`
+
+Propiedades: `tope`, `cantidad`. Está construida con nodos.
+
+| Método | Qué hace | Complejidad |
+| --- | --- | --- |
+| `apilar(dato)` | Agrega un elemento en el tope | O(1) |
+| `desapilar()` | Retira y devuelve el tope (`null` si está vacía) | O(1) |
+| `verTope()` | Consulta el tope sin retirarlo | O(1) |
+| `estaVacia()` | Indica si la pila está vacía | O(1) |
+| `tamanio()` | Devuelve la cantidad de elementos | O(1) |
+| `vaciar()` | Deja la pila vacía | O(1) |
+| `aArreglo()` | Devuelve los datos del tope a la base (para pruebas y trazas) | O(n) |
+
 ### `RegistroClinico`
 
 Propiedad: `historiales` (un `Map` con el nombre de la mascota como clave y una
@@ -165,6 +194,22 @@ Propiedades: `urgencias` y `generales` (dos instancias de `Cola`).
 | `llamarSiguiente()` | Atiende primero las urgencias y luego las generales; `null` si no hay nadie | O(1) |
 | `hayEsperando()` | Indica si hay alguien en cualquiera de las dos colas | O(1) |
 
+### `Editor`
+
+Propiedades: `registro` (un `RegistroClinico`), `pilaDeshacer` y `pilaRehacer`
+(dos instancias de `Pila`). Cada acción se guarda como un objeto con
+`descripcion`, `revertir()` y `aplicar()`.
+
+| Método | Qué hace | Complejidad |
+| --- | --- | --- |
+| `agregar(mascota, atencion)` | Registra la atención, apila la acción y vacía la pila de rehacer | O(1) |
+| `eliminar(mascota, condicion)` | Elimina la primera atención que cumple y apila la acción; `null` si no hay nada que eliminar | O(n) |
+| `deshacer()` | Revierte la última acción y la pasa a la pila de rehacer; `false` si no hay nada | O(n) en el peor caso |
+| `rehacer()` | Vuelve a aplicar la última acción deshecha; `false` si no hay nada | O(n) en el peor caso |
+
+`deshacer` y `rehacer` dependen de la acción que revierten: deshacer un
+agregar o rehacer un eliminar usan `ListaEnlazada.eliminar`, que es O(n).
+
 ## Conceptos practicados
 
 - Clases en JavaScript (`class`, `constructor`, `this`)
@@ -179,13 +224,16 @@ Propiedades: `urgencias` y `generales` (dos instancias de `Cola`).
 - Pruebas con `assert`
 - Recorrido con nodo anterior y nodo actual
 - Casos borde: cabeza, cola y lista vacía
-- Composición de clases (`RegistroClinico` usa `ListaEnlazada`, `Recepcion` usa `Cola`)
+- Composición de clases (`RegistroClinico` usa `ListaEnlazada`, `Recepcion` usa `Cola`, `Editor` usa `RegistroClinico` y `Pila`)
 - `Map` como índice de historiales
 - Comparación de complejidad entre lista enlazada y arreglo
 - Cola con prioridad usando dos colas
 - Simulación por eventos con horas expresadas en minutos
 - Acumuladores para calcular promedios
 - Verificar un programa contra un cálculo manual
+- Principio LIFO con una pila enlazada
+- Patrón de acciones reversibles con dos pilas (deshacer y rehacer)
+- Funciones guardadas dentro de objetos (`revertir` y `aplicar`)
 
 ## Bitácora
 
@@ -194,5 +242,6 @@ de los seis casos de inserción y de los tres casos de eliminación, la compleji
 de cada método, la tabla comparativa entre lista enlazada y arreglo y la
 limitación de `buscar` están en [`bitacora.md`](bitacora.md). También están el
 diagrama de la cola, la medición con 100.000 turnos, la complejidad de la cola
-frente al arreglo, y el cálculo manual de la mañana del sábado comparado con el
-resultado de la simulación.
+frente al arreglo, el cálculo manual de la mañana del sábado comparado con el
+resultado de la simulación y la traza de las dos pilas del deshacer y rehacer
+paso a paso.
