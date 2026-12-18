@@ -557,3 +557,112 @@ Los criterios se cumplen:
 
 Al coincidir ambos resultados no hubo errores que documentar (síntoma, hipótesis y
 corrección).
+
+### Mini Reto 8
+
+#### Integración (v0.2)
+
+`simulacion.js` conecta todas las estructuras: `Recepcion` (dos `Cola`) decide a quién
+atender, `Editor` (dos `Pila`) registra cada atención terminada en el `RegistroClinico`,
+y cada historial es una `ListaEnlazada`. El orden y las esperas son los mismos del
+Mini Reto 6, cuyo cálculo manual ya está en la bitácora.
+
+#### Corrección del error con deshacer
+
+La atención de Luna se registra por equivocación en el historial de Toby:
+
+| Paso | Acción | Historial de Toby | Historial de Luna | Pila deshacer (tope → base) | Pila rehacer |
+| --- | --- | --- | --- | --- | --- |
+| 1 | agregar atención de Toby (correcta) | [Toby] | (no existe) | [agregar Toby] | [] |
+| 2 | agregar atención de Luna en Toby (error) | [Toby, Luna] | (no existe) | [agregar Luna, agregar Toby] | [] |
+| 3 | detectar que no está en Luna y deshacer | [Toby] | (no existe) | [agregar Toby] | [agregar Luna] |
+| 4 | agregar atención de Luna (correcta) | [Toby] | [Luna] | [agregar Luna, agregar Toby] | [] |
+
+En el paso 4 la pila rehacer se vacía: la acción equivocada ya no se puede rehacer.
+
+#### Validación de sala vacía
+
+`llamarConSeguridad()` llama a `recepcion.llamarSiguiente()`. Si devuelve `null`, muestra
+"la sala está vacía" y no lanza ningún error. Se prueba al final de la mañana, cuando
+ya no queda nadie.
+
+#### Resultado del programa
+
+```
+Error detectado: la atención de Luna quedó en el historial de Toby. Se corrige con deshacer.
+
+Reporte de atención
+Orden | Mascota | Tipo | Llegada | Atención | Espera (min)
+1 | Toby | General | 8:00 | 8:00 | 0
+2 | Luna | Urgencia | 8:10 | 8:20 | 10
+3 | Kira | Urgencia | 8:25 | 8:40 | 15
+4 | Rocky | Urgencia | 9:00 | 9:00 | 0
+5 | Max | General | 8:05 | 9:20 | 75
+6 | Simón | General | 8:20 | 9:40 | 80
+7 | Nala | General | 8:40 | 10:00 | 80
+
+Espera promedio urgencias: 8.3 min
+Espera promedio generales: 58.8 min
+
+Historial actualizado de las mascotas atendidas
+
+Toby: 1 atención(es)
+  8:00-8:20 | Control de vacunas | General | espera 0 min
+
+Luna: 1 atención(es)
+  8:20-8:40 | Intoxicación | Urgencia | espera 10 min
+
+Kira: 1 atención(es)
+  8:40-9:00 | Herida en pata | Urgencia | espera 15 min
+
+Rocky: 1 atención(es)
+  9:00-9:20 | Dificultad para respirar | Urgencia | espera 0 min
+
+Max: 1 atención(es)
+  9:20-9:40 | Revisión de piel | General | espera 75 min
+
+Simón: 1 atención(es)
+  9:40-10:00 | Corte de uñas | General | espera 80 min
+
+Nala: 1 atención(es)
+  10:00-10:20 | Desparasitación | General | espera 80 min
+
+Llamando al siguiente con la sala vacía:
+Aviso: la sala está vacía, no hay nadie para llamar.
+
+✔ Las siete atenciones quedaron en los historiales correctos y la sala vacía no falla
+```
+
+#### Comparación
+
+El resultado del programa **coincide con el cálculo manual del Mini Reto 6**: el orden
+de atención (Toby, Luna, Kira, Rocky, Max, Simón, Nala), las esperas (0, 10, 15, 0, 75,
+80, 80) y los promedios (urgencias 8,33 min, mostrado como 8.3; generales 58,75 min,
+mostrado como 58.8). La diferencia en los promedios es solo el redondeo de `toFixed(1)`.
+
+Los criterios se cumplen:
+
+- **La mañana completa se ejecuta sin errores.**
+- **Las siete atenciones quedaron en los historiales correctos.** El error simulado
+  (la atención de Luna en el historial de Toby) fue detectado y corregido con
+  `deshacer()`. Después, Toby quedó con una atención y Luna con la suya.
+- **Llamar al siguiente con la sala vacía no produce errores.** El sistema muestra un
+  aviso y devuelve `null`.
+
+Al coincidir todos los resultados no hubo errores que documentar (síntoma, hipótesis y
+corrección).
+
+#### Estructuras del motor
+
+| Estructura | Principio | Uso en Patitas | Operaciones principales y complejidad |
+| --- | --- | --- | --- |
+| `Nodo` | Pieza base | Guarda un dato y la referencia al siguiente | Crear un nodo: $O(1)$ |
+| `ListaEnlazada` | Secuencial | Historial de atenciones de cada mascota | `agregarAlInicio` y `agregarAlFinal`: $O(1)$; `buscar`, `insertarDespuesDe`, `eliminar`, `recorrer`: $O(n)$ |
+| `Cola` | FIFO | Sala de espera (una cola por tipo de turno) | `encolar`, `desencolar`, `verFrente`: $O(1)$ |
+| `Pila` | LIFO | Acciones para deshacer y rehacer | `apilar`, `desapilar`, `verTope`: $O(1)$ |
+| `RegistroClinico` | Índice (`Map`) de listas | Un historial por mascota | `registrarAtencion`, `obtenerHistorial`: $O(1)$ |
+| `Recepcion` | Dos colas con prioridad | Urgencias antes que consultas generales | `registrarLlegada`, `llamarSiguiente`: $O(1)$ |
+| `Editor` | Dos pilas de acciones reversibles | Corregir errores de la recepcionista | `agregar`: $O(1)$; `eliminar`, `deshacer`, `rehacer`: $O(n)$ en el peor caso |
+
+`n` es la cantidad de nodos de la lista. En `Editor`, deshacer un agregar y rehacer un
+eliminar usan `ListaEnlazada.eliminar`, que debe buscar el nodo.

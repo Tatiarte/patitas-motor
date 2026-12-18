@@ -31,6 +31,10 @@ los historiales.
 - **Mini Reto 7:** clase `Pila` (LIFO) construida con nodos y clase `Editor`,
   que envuelve al `RegistroClinico` y permite deshacer y rehacer usando dos
   pilas de acciones reversibles.
+- **Mini Reto 8 (v0.2):** simulación completa de la mañana del sábado que integra
+  `Recepcion`, `Editor`, `RegistroClinico` y `ListaEnlazada`: cada atención
+  terminada queda en el historial de su mascota, un error de registro se corrige
+  con deshacer, y llamar al siguiente con la sala vacía muestra un aviso sin fallar.  
 
 ## Requisitos
 
@@ -108,12 +112,14 @@ desencolar 100.000 turnos, con la cola enlazada y con un arreglo que usa
 `push` y `shift()`. Los tiempos varían según el equipo, pero al desencolar el
 arreglo resulta mucho más lento (en una corrida: 1,21 ms contra 589,40 ms).
 
-**`simulacion.js`:** muestra para cada mascota su hora de llegada, su hora de
-atención y sus minutos de espera, en el orden real de atención: Toby, Luna,
-Kira, Rocky, Max, Simón y Nala. Al final imprime la espera promedio de
-urgencias (8,33 min, que el programa muestra redondeada como 8.3) y la de
-generales (58,75 min, mostrada como 58.8). Coincide con el cálculo manual de la
-bitácora.
+**`simulacion.js`:** simula la mañana del sábado completa. Muestra el error
+simulado (la atención de Luna registrada en el historial de Toby) y su corrección
+con deshacer, el reporte de atención (llegada, atención y espera de cada mascota,
+en el orden Toby, Luna, Kira, Rocky, Max, Simón y Nala), las esperas promedio
+(urgencias 8,33 min, mostrada como 8.3; generales 58,75 min, mostrada como 58.8)
+y el historial actualizado de cada mascota, con una atención cada una. Al final
+llama al siguiente con la sala vacía, muestra un aviso y verifica con `assert`
+que las siete atenciones quedaron en los historiales correctos.
 
 **`editor.js`:** ejecuta la secuencia agregar A, agregar B, eliminar A,
 deshacer, deshacer, rehacer, agregar C y rehacer. Después de cada paso imprime
@@ -234,6 +240,9 @@ agregar o rehacer un eliminar usan `ListaEnlazada.eliminar`, que es O(n).
 - Principio LIFO con una pila enlazada
 - Patrón de acciones reversibles con dos pilas (deshacer y rehacer)
 - Funciones guardadas dentro de objetos (`revertir` y `aplicar`)
+- Integración de colas, pilas y listas enlazadas en una sola simulación
+- Corrección de errores con deshacer sobre datos reales
+- Validación de casos borde (sala vacía) sin que el programa falle
 
 ## Bitácora
 
@@ -244,4 +253,5 @@ limitación de `buscar` están en [`bitacora.md`](bitacora.md). También están 
 diagrama de la cola, la medición con 100.000 turnos, la complejidad de la cola
 frente al arreglo, el cálculo manual de la mañana del sábado comparado con el
 resultado de la simulación y la traza de las dos pilas del deshacer y rehacer
-paso a paso.
+paso a paso. También están la tabla de las estructuras del motor (principio, uso en Patitas y
+complejidad) y la corrección del error de registro con deshacer.
