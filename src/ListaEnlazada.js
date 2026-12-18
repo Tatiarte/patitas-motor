@@ -5,8 +5,13 @@
 //   O(1) (sin ciclos), recorrer(callback), aArreglo(), estaVacia() y obtenerTamanio().
 // - Mini Reto 3: buscar(condicion), insertarDespuesDe(condicion, dato) y
 //   eliminar(condicion), cuidando los casos borde de cabeza, cola y lista vacía. O(n)
+// - Mini Reto 11 (día 3): versiones recursivas tamanioRecursivo(), costoTotalRecursivo()
+//   y buscarRecursivo(condicion), cada una con una función auxiliar que recibe un nodo;
+//   imprimirAlReves(), que usa la pila de llamadas para mostrar el historial del más
+//   reciente al más antiguo; y costoTotal(), la versión iterativa para comparar.
 // La usan RegistroClinico (Mini Reto 4) y, a través de él, Editor y simulacion.
-// Se prueba en: node pruebas/lista.js (reto 2) y node pruebas/eliminar.js (reto 3)
+// Se prueba en: node pruebas/lista.js (reto 2), node pruebas/eliminar.js (reto 3) y
+// node pruebas/recursiva.js (reto 11)
 //
 // Mis notas:
 // Este archivo lo cree porque aquí registre la clase class ListaEnlazada y agregue los diferentes métodos
@@ -191,7 +196,102 @@ class ListaEnlazada {
         return actual.dato;
     }
 
+    // ---------------------------------------------------------------------------
+    // Mini Reto 11 (día 3): "El historial recursivo"
+    //
+    // Idea del líder técnico: una lista enlazada también es recursiva, porque es un nodo
+    // seguido de otra lista más pequeña (la que empieza en nodo.siguiente).
+    // Cada método público llama a una función auxiliar que recibe un nodo:
+    // - Caso base: nodo === null (llegamos al final de la lista).
+    // - Reducción: llamar a la auxiliar con nodo.siguiente (una lista un nodo más corta).
+    // - Combinación: juntar el dato del nodo actual con lo que devolvió esa llamada.
+    // Cada llamada queda esperando en la pila de llamadas hasta que la siguiente regresa,
+    // así que la memoria es O(n): con listas muy largas aparece
+    // "RangeError: Maximum call stack size exceeded" (ver la bitácora del Mini Reto 11).
+
+    // Versión iterativa del costo total, para comparar con costoTotalRecursivo().
+    // Tiempo O(n), memoria O(1). Supone que cada dato es una atención con costo.
+    costoTotal() {
+        let total = 0;
+
+        this.recorrer((atencion) => {
+            total += atencion.costo;
+        });
+
+        return total;
+    }
+
+    // Cuenta los nodos recorriéndolos de forma recursiva (no usa this.tamanio).
+    // Tiempo O(n), memoria O(n) por la pila de llamadas.
+    tamanioRecursivo() {
+        return this.contarDesde(this.cabeza);
+    }
+
+    // Auxiliar: cuántos nodos hay desde "nodo" hasta el final.
+    contarDesde(nodo) {
+        if (nodo === null) {
+            return 0; // caso base: una lista vacía tiene 0 nodos
+        }
+
+        return 1 + this.contarDesde(nodo.siguiente); // este nodo + el resto
+    }
+
+    // Suma el costo de todas las atenciones de forma recursiva.
+    // Tiempo O(n), memoria O(n).
+    costoTotalRecursivo() {
+        return this.sumarCostosDesde(this.cabeza);
+    }
+
+    // Auxiliar: suma de los costos desde "nodo" hasta el final.
+    sumarCostosDesde(nodo) {
+        if (nodo === null) {
+            return 0; // caso base: no hay atenciones que sumar
+        }
+
+        return nodo.dato.costo + this.sumarCostosDesde(nodo.siguiente);
+    }
+
+    // Devuelve el primer dato que cumple la condición, o null. Igual que buscar(), pero
+    // recursivo. Tiempo O(n), memoria O(n) en el peor caso (O(k) si lo encuentra en el
+    // nodo k, porque deja de llamar en cuanto lo encuentra).
+    buscarRecursivo(condicion) {
+        return this.buscarDesde(this.cabeza, condicion);
+    }
+
+    // Auxiliar: busca desde "nodo" hasta el final.
+    buscarDesde(nodo, condicion) {
+        if (nodo === null) {
+            return null; // caso base: llegamos al final sin encontrarlo
+        }
+
+        if (condicion(nodo.dato)) {
+            return nodo.dato; // segundo caso base: lo encontramos, no seguimos
+        }
+
+        return this.buscarDesde(nodo.siguiente, condicion);
+    }
+
+    // Muestra el historial del más reciente al más antiguo SIN arreglos ni pilas explícitas.
+    // El truco está en el orden: primero se llama con el siguiente y DESPUÉS se muestra el
+    // dato actual. Así ningún nodo se muestra hasta que todos los que vienen después ya se
+    // mostraron. La pila de llamadas guarda los nodos pendientes y los "devuelve" en orden
+    // inverso (LIFO), igual que haría una Pila.
+    // mostrar es opcional: por defecto usa console.log, y en las pruebas se le puede pasar
+    // otra función (por ejemplo, para formatear o para guardar lo que se mostró).
+    // Tiempo O(n), memoria O(n).
+    imprimirAlReves(mostrar = console.log) {
+        this.imprimirAlRevesDesde(this.cabeza, mostrar);
+    }
+
+    // Auxiliar: muestra al revés desde "nodo" hasta el final.
+    imprimirAlRevesDesde(nodo, mostrar) {
+        if (nodo === null) {
+            return; // caso base: no hay nada que mostrar
+        }
+
+        this.imprimirAlRevesDesde(nodo.siguiente, mostrar); // primero el resto de la lista
+        mostrar(nodo.dato);                                 // después este nodo
+    }
+
 }
 module.exports = ListaEnlazada;
-
-

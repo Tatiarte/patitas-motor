@@ -917,3 +917,165 @@ El resultado del programa **coincide con los criterios del reto**:
 
 Al coincidir todos los resultados no hubo errores que documentar (síntoma, hipótesis y
 corrección).
+
+## Mini Reto 11
+
+#### Una lista enlazada también es recursiva
+
+Una lista es un nodo seguido de otra lista más pequeña (la que empieza en
+`nodo.siguiente`), o la lista vacía (`null`). Con esa idea agregué a `ListaEnlazada`
+cuatro métodos recursivos. Cada uno llama a una función auxiliar que recibe un nodo:
+
+| Método | Auxiliar | Caso base | Reducción | Combinación |
+| --- | --- | --- | --- | --- |
+| `tamanioRecursivo()` | `contarDesde(nodo)` | `nodo === null` → 0 | `contarDesde(nodo.siguiente)` | 1 + lo que devuelve |
+| `costoTotalRecursivo()` | `sumarCostosDesde(nodo)` | `nodo === null` → 0 | `sumarCostosDesde(nodo.siguiente)` | `nodo.dato.costo` + lo que devuelve |
+| `buscarRecursivo(condicion)` | `buscarDesde(nodo, condicion)` | `nodo === null` → `null`; o el nodo cumple → su dato | `buscarDesde(nodo.siguiente, condicion)` | Devuelve directamente lo que devuelve la llamada |
+| `imprimirAlReves()` | `imprimirAlRevesDesde(nodo, mostrar)` | `nodo === null` → no hace nada | `imprimirAlRevesDesde(nodo.siguiente)` | Después de que regresa, muestra el dato actual |
+
+También agregué `costoTotal()`, la versión iterativa del costo, para poder comparar.
+Las pruebas están en `pruebas/recursiva.js`.
+
+#### ¿Por qué `imprimirAlReves` no necesita arreglos ni pilas?
+
+Porque la pila de llamadas hace ese trabajo. En `imprimirAlRevesDesde` el orden es:
+**primero** se llama con el siguiente nodo y **después** se muestra el dato actual. Con
+el historial de Lola:
+
+```
+imprimirAlRevesDesde(Vacunación)            ← espera
+  imprimirAlRevesDesde(Control de peso)     ← espera
+    imprimirAlRevesDesde(Limpieza dental)   ← espera
+      imprimirAlRevesDesde(null)            → caso base, regresa
+    muestra Limpieza dental                 (la última en entrar es la primera en salir)
+  muestra Control de peso
+muestra Vacunación
+```
+
+Cada llamada queda "pausada" en la pila con su nodo guardado, y las llamadas se
+resuelven en orden LIFO: la última que entró (Limpieza dental) es la primera que
+termina y muestra su dato. Es exactamente lo que haría una `Pila` del Mini Reto 7, solo
+que la pila la administra JavaScript y no se ve en el código.
+
+#### Recursivo vs. iterativo con Lola, Toby y Mía
+
+| Mascota | Tamaño (iterativo / recursivo) | Costo total (iterativo / recursivo) | Vacunación (iterativo / recursivo) |
+| --- | --- | --- | --- |
+| Lola | 3 / 3 | $275.000 / $275.000 | 02/02 / 02/02 |
+| Toby | 3 / 3 | $265.000 / $265.000 | 05/04 / 05/04 |
+| Mía | 2 / 2 | $280.000 / $280.000 | sin registro / sin registro |
+
+`imprimirAlReves` mostró los tres historiales en orden inverso, y coincide con
+`aArreglo()` invertido. Con una lista vacía, las cuatro funciones llegan al caso base
+de inmediato (0, 0, `null` y nada impreso).
+
+#### Lista con 100.000 atenciones: desbordamiento de pila
+
+| Operación | Resultado |
+| --- | --- |
+| `obtenerTamanio()` (iterativo) | 100.000 |
+| `costoTotal()` (iterativo) | $100.000.000 |
+| `tamanioRecursivo()` | ❌ `RangeError: Maximum call stack size exceeded` |
+| `costoTotalRecursivo()` | ❌ `RangeError: Maximum call stack size exceeded` |
+| `buscarRecursivo()` de la atención 1 | La encuentra (una sola llamada) |
+| `buscarRecursivo()` de la atención 100.000 | ❌ `RangeError: Maximum call stack size exceeded` |
+| `buscar()` (iterativo) de la atención 100.000 | La encuentra |
+
+**¿Qué pasó?** Cada llamada recursiva ocupa un espacio (un *marco*) en la pila de
+llamadas, y ese espacio no se libera hasta que la llamada termina. `contarDesde` no
+puede terminar en el primer nodo hasta saber cuántos hay después, así que para 100.000
+nodos necesita 100.000 llamadas abiertas al mismo tiempo. La pila de llamadas de Node.js
+tiene un tamaño fijo y bastante pequeño: en mi equipo aguantó **unos 9.374 nodos**.
+Pasado ese límite, Node lanza `RangeError: Maximum call stack size exceeded`.
+
+**Relación con la memoria:** la versión recursiva usa memoria $O(n)$ en la pila (una
+llamada por nodo), mientras que la iterativa usa $O(1)$: solo la variable `actual`, que
+se reutiliza en cada vuelta del `while`. Las dos tardan $O(n)$, pero la recursiva tiene
+un límite de tamaño que la iterativa no tiene.
+
+`buscarRecursivo` de la atención 1 funcionó porque el dato está en el primer nodo y se
+resuelve en una sola llamada: su memoria es $O(k)$, donde `k` es la posición del dato.
+
+#### Tiempo y memoria de cada versión
+
+| Operación | Tiempo iterativo | Memoria iterativa | Tiempo recursivo | Memoria recursiva |
+| --- | --- | --- | --- | --- |
+| Tamaño | $O(1)$ con `obtenerTamanio()` (lee `tamanio`); $O(n)$ si se cuenta recorriendo | $O(1)$ | $O(n)$ | $O(n)$ |
+| Costo total | $O(n)$ | $O(1)$ | $O(n)$ | $O(n)$ |
+| Buscar | $O(n)$ en el peor caso | $O(1)$ | $O(n)$ en el peor caso | $O(n)$ en el peor caso ($O(k)$ si está en la posición k) |
+| Imprimir al revés | $O(n)$ con una `Pila` o un arreglo auxiliar | $O(n)$ en el *heap* | $O(n)$ | $O(n)$ en la pila de llamadas |
+
+#### Decisión: qué versión queda como oficial en el motor
+
+| Operación | Versión oficial | Justificación |
+| --- | --- | --- |
+| Tamaño | **Iterativa** (`obtenerTamanio()`) | Es $O(1)$ porque la lista ya lleva la cuenta en `tamanio`. Contar recorriendo es más lento y la versión recursiva además se desborda. |
+| Costo total | **Iterativa** (`costoTotal()`) | Mismo tiempo $O(n)$ pero memoria $O(1)$ y sin límite de tamaño. |
+| Buscar | **Iterativa** (`buscar()`) | Mismo resultado y mismo tiempo, sin riesgo de desbordar la pila cuando el dato está lejos o no existe. |
+| Imprimir al revés | **Recursiva** (`imprimirAlReves()`), con un límite conocido | El historial de una mascota tiene decenas de atenciones, muy lejos del límite de ~9.000, y el código recursivo es el más corto y claro. Cualquier versión necesita memoria $O(n)$ para invertir una lista simple. Si algún día hubiera que invertir listas enormes, usaría la `Pila` del Mini Reto 7, que guarda los nodos en el *heap* y no tiene ese límite. |
+
+**Conclusión:** la recursión es natural para estructuras con forma de árbol, como el
+catálogo de los Mini Retos 9 y 10, donde la profundidad es pequeña (3 o 4 niveles). En
+una lista, la "profundidad" de la recursión es igual a su longitud, así que con muchos
+datos se desborda. Por eso en el motor las operaciones de la lista quedan iterativas, y
+las recursivas se conservan como ejercicio y para comparar.
+
+#### Resultado del programa
+
+```
+=== 1. Recursivo vs. iterativo con los historiales reales ===
+
+Lola
+  Tamaño:       iterativo 3 | recursivo 3
+  Costo total:  iterativo $275.000 | recursivo $275.000
+  Vacunación:   iterativo 02/02 | recursivo 02/02
+  Historial al revés (más reciente primero):
+    20/05 | Limpieza dental | Dra. Ríos | $150.000
+    15/03 | Control de peso | Dr. Gómez | $40.000
+    02/02 | Vacunación anual | Dra. Ríos | $85.000
+
+Toby
+  Tamaño:       iterativo 3 | recursivo 3
+  Costo total:  iterativo $265.000 | recursivo $265.000
+  Vacunación:   iterativo 05/04 | recursivo 05/04
+  Historial al revés (más reciente primero):
+    05/04 | Vacunación anual | Dra. Ríos | $85.000
+    12/01 | Radiografía de pata | Dr. Gómez | $120.000
+    10/01 | Consulta por cojera | Dr. Gómez | $60.000
+
+Mía
+  Tamaño:       iterativo 2 | recursivo 2
+  Costo total:  iterativo $280.000 | recursivo $280.000
+  Vacunación:   iterativo sin registro | recursivo sin registro
+  Historial al revés (más reciente primero):
+    25/02 | Control posquirúrgico | Dra. Ríos | $0
+    18/02 | Esterilización | Dra. Ríos | $280.000
+
+✔ Las versiones recursivas dan los mismos resultados que las iterativas
+
+=== 2. Casos borde: lista vacía ===
+tamanioRecursivo: 0
+costoTotalRecursivo: 0
+buscarRecursivo: null
+imprimirAlReves mostró: 0 atenciones
+✔ Con la lista vacía el caso base responde de inmediato
+
+=== 3. Lista con 100.000 atenciones ===
+obtenerTamanio() (iterativo): 100.000
+costoTotal() (iterativo): $100.000.000
+tamanioRecursivo(): ❌ RangeError: Maximum call stack size exceeded
+costoTotalRecursivo(): ❌ RangeError: Maximum call stack size exceeded
+buscarRecursivo() de la atención 1: Atención 1
+buscarRecursivo() de la atención 100.000: ❌ RangeError: Maximum call stack size exceeded
+buscar() iterativo de la atención 100.000: Atención 100000
+✔ Las versiones iterativas funcionan; las recursivas desbordan la pila
+
+=== 4. ¿Hasta cuántos nodos aguanta la recursión en este equipo? ===
+Límite aproximado: unos 9.374 nodos (varía según el equipo y la versión de Node)
+✔ Prueba del Mini Reto 11 terminada
+```
+
+Al coincidir los resultados de las versiones recursivas e iterativas no hubo errores que
+documentar (síntoma, hipótesis y corrección). El desbordamiento con 100.000 nodos no es
+un error del código, sino el límite esperado de la recursión que este reto pedía
+comprobar.

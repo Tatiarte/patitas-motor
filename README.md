@@ -43,6 +43,10 @@ subcategorías, se recorre con funciones recursivas.
   retorno temprano), `rutaDeServicio` (por ejemplo, Patitas › Cirugías ›
   Esterilización › Gata), `precioPaquete` (suma recursiva y 10 % de descuento
   aplicado una sola vez) y `serviciosEnRango`.
+- **Mini Reto 11:** versiones recursivas de la lista enlazada (`tamanioRecursivo`,
+  `costoTotalRecursivo`, `buscarRecursivo` e `imprimirAlReves`), comparadas con sus
+  versiones iterativas, y prueba con 100.000 atenciones que muestra el desbordamiento
+  de la pila de llamadas (`RangeError`).
 
 ## Requisitos
 
@@ -74,7 +78,8 @@ patitas-motor/
 │   ├── comparacion.js      # Cola enlazada vs arreglo con 100.000 turnos
 │   ├── editor.js           # Mini Reto 7: secuencia de deshacer y rehacer
 │   ├── catalogo.js         # Mini Reto 9: funciones recursivas sobre el catálogo
-│   └── facturacion.js      # Mini Reto 10: búsquedas, rutas y paquetes
+│   ├── facturacion.js      # Mini Reto 10: búsquedas, rutas y paquetes
+│   └── recursiva.js        # Mini Reto 11: lista recursiva vs. iterativa y 100.000 nodos
 ├── bitacora.md             # Diagramas, análisis y complejidad
 └── README.md
 ```
@@ -94,6 +99,7 @@ node pruebas/comparacion.js
 node pruebas/editor.js
 node pruebas/catalogo.js
 node pruebas/facturacion.js
+node pruebas/recursiva.js
 ```
 
 ## Resultados esperados
@@ -157,6 +163,14 @@ $80.000 y $150.000 y, con un "catálogo espía", que `buscarServicio` deja de re
 en cuanto encuentra el servicio. Al final compara el precio correcto de cada paquete
 con una versión incorrecta que aplica el descuento en cada llamada recursiva.
 
+**`recursiva.js`:** con los historiales de Lola, Toby y Mía muestra que cada versión
+recursiva da lo mismo que la iterativa (tamaño, costo total y última vacunación) e
+imprime cada historial al revés. Después prueba la lista vacía y crea una lista con
+100.000 atenciones: las versiones iterativas funcionan, pero `tamanioRecursivo()`,
+`costoTotalRecursivo()` y `buscarRecursivo()` del último dato muestran
+`RangeError: Maximum call stack size exceeded`. Al final calcula hasta cuántos nodos
+aguanta la recursión en el equipo (en el mío, unos 9.374).
+
 ## Clases y métodos
 
 ### `Nodo`
@@ -181,6 +195,16 @@ Propiedades: `cabeza`, `cola`, `tamanio`.
 | `buscar(condicion)` | Devuelve el primer dato que cumple la condición, o `null` | O(n) |
 | `insertarDespuesDe(condicion, dato)` | Inserta después del primer nodo que cumple; `true`/`false` | O(n) |
 | `eliminar(condicion)` | Elimina el primer nodo que cumple y devuelve su dato, o `null` | O(n) |
+| `costoTotal()` | Suma el costo de todas las atenciones (iterativo) | O(n) |
+| `tamanioRecursivo()` | Cuenta los nodos de forma recursiva | O(n), memoria O(n) |
+| `costoTotalRecursivo()` | Suma los costos de forma recursiva | O(n), memoria O(n) |
+| `buscarRecursivo(condicion)` | Igual que `buscar`, pero recursivo | O(n), memoria O(n) |
+| `imprimirAlReves(mostrar)` | Muestra los datos del último al primero, sin arreglos ni pilas | O(n), memoria O(n) |
+
+Los métodos recursivos (Mini Reto 11) usan funciones auxiliares que reciben un nodo
+(`contarDesde`, `sumarCostosDesde`, `buscarDesde` e `imprimirAlRevesDesde`). En el motor
+quedan como oficiales las versiones iterativas de tamaño, costo y búsqueda, porque las
+recursivas se desbordan con listas muy largas; ver la bitácora del Mini Reto 11.
 
 ### `Cola`
 
@@ -305,6 +329,9 @@ base es implícito: una categoría sin subcategorías no hace más llamadas.
 - Construcción de rutas con arreglos mientras las llamadas regresan
 - Separar una función recursiva auxiliar de la función principal
 - Casos borde en recursión: elemento inexistente y categoría vacía
+- Recursión sobre nodos (caso base: nodo `null`)
+- Pila de llamadas y `RangeError: Maximum call stack size exceeded`
+- Complejidad espacial de la recursión (memoria O(n) en la pila)
 
 ## Bitácora
 
@@ -320,4 +347,7 @@ complejidad) y la corrección del error de registro con deshacer. Del catálogo
 están el diseño de cada función recursiva (caso base, reducción y combinación) y
 la traza de la pila de llamadas de `contarServicios` sobre "Cirugías". De la
 facturación están el diseño de cada función, sus complejidades y la explicación, con
-números, del error de aplicar el descuento en cada llamada recursiva.
+números, del error de aplicar el descuento en cada llamada recursiva. Del historial
+recursivo están el diseño de cada método, por qué `imprimirAlReves` no necesita una
+pila explícita, el desbordamiento con 100.000 nodos, la tabla de tiempo y memoria de
+cada versión y la decisión de qué versión queda como oficial.
