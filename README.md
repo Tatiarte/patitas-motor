@@ -1,14 +1,40 @@
-# Patitas-Motor
+# Patitas · Motor veterinario v1.0
 
-Motor de historial clínico para la clínica veterinaria Patitas. Cada atención
-médica se guarda como un nodo que apunta a la siguiente, formando una lista
-enlazada construida desde cero en JavaScript. Sobre la misma base de nodos se
-construyen también la cola de turnos de la sala de espera, la recepción con
-prioridad para urgencias y la pila que permite deshacer y rehacer cambios en
-los historiales. El catálogo de servicios, anidado en categorías y
-subcategorías, se recorre con funciones recursivas.
+Patitas organiza turnos, guarda atenciones por mascota y permite corregir registros. También lista el catálogo de servicios, muestra la ruta de un servicio y calcula el precio de su paquete. Es una demostración con datos de ejemplo, sin base de datos ni dependencias externas.
 
-## Estado actual
+## Ejecutar el lanzamiento
+
+Abre una terminal en la raíz del proyecto con Node.js LTS:
+
+```sh
+node demo.js
+node demo.js "Consulta general"
+node pruebas/todo.js
+```
+
+La demo muestra cinco secciones: catálogo jerárquico, recepción con prioridad para urgencias, corrección con deshacer y rehacer, historiales finales y búsqueda con ruta y paquete. Si no escribes el nombre de un servicio busca **Gata**. Las pruebas imprimen **OK** o **FALLA** y el proceso termina con código 1 si hay una falla.
+
+## Estructura
+
+- `demo.js`: entrada de la v1.0.
+- `src/estructuras/`: Nodo, ListaEnlazada, Cola y Pila.
+- `src/dominio/`: RegistroClinico, Recepcion, Editor, catálogo y sus operaciones.
+- `src/reporte.js` y `src/simulacion.js`: demostraciones anteriores.
+- `pruebas/todo.js`: suite de lanzamiento; los demás archivos de `pruebas/` conservan los ejercicios previos.
+- `bitacora.md`: evidencias y decisiones por minirreto.
+
+## Estructuras y costo de las operaciones
+
+| Estructura | Uso en Patitas | Operaciones y costo |
+|---|---|---|
+| Nodo | Guardar un dato y el enlace al siguiente | Crear o cambiar el enlace: O(1) |
+| Lista enlazada | Historial en orden cronológico por mascota | Insertar al inicio o final y consultar tamaño: O(1); buscar, eliminar por condición o recorrer: O(n) |
+| Cola enlazada | Orden de llegada en generales y urgencias | Encolar, desencolar y ver el frente: O(1) |
+| Pila enlazada | Acciones para deshacer y rehacer | Apilar, desapilar y ver el tope: O(1). La acción sobre el historial puede recorrer O(n) nodos. |
+| Map | Buscar la lista de una mascota por nombre | Consulta e inserción en promedio O(1) |
+| Árbol de categorías | Catálogo, búsqueda y paquetes | Listar, buscar o sumar en el peor caso recorre O(c + s), con c categorías y s servicios. La recursión usa O(h) llamadas para altura h. Las copias de la ruta al subir cuestan hasta O(h²). |
+
+## Cómo llegamos a la v1.0
 
 - **Mini Reto 1:** atenciones de Lola (gata de 4 años) como nodos enlazados
   manualmente, recorridas con un ciclo `while` y con el costo total del historial.
@@ -47,60 +73,6 @@ subcategorías, se recorre con funciones recursivas.
   `costoTotalRecursivo`, `buscarRecursivo` e `imprimirAlReves`), comparadas con sus
   versiones iterativas, y prueba con 100.000 atenciones que muestra el desbordamiento
   de la pila de llamadas (`RangeError`).
-
-## Requisitos
-
-- Node.js
-- Git
-
-## Estructura
-
-```
-patitas-motor/
-├── src/
-│   ├── Nodo.js             # Clase Nodo (dato y siguiente)
-│   ├── ListaEnlazada.js    # Lista con cabeza, cola y tamanio
-│   ├── Cola.js             # Cola FIFO con frente, final y cantidad
-│   ├── Pila.js             # Pila LIFO con tope y cantidad
-│   ├── RegistroClinico.js  # Un historial (ListaEnlazada) por mascota
-│   ├── Editor.js           # Deshacer y rehacer sobre el RegistroClinico
-│   ├── reporte.js          # Reporte de historiales de las mascotas
-│   ├── Recepcion.js        # Dos colas: urgencias y generales
-│   ├── simulacion.js       # Simulación integrada de la mañana del sábado
-│   ├── catalogo.js         # Catálogo de servicios (categorías anidadas)
-│   ├── recorridos.js       # Funciones recursivas sobre el catálogo
-│   └── facturacion.js      # Búsqueda, rutas, paquetes y rangos de precio
-├── pruebas/
-│   ├── nodos.js            # Mini Reto 1: tres atenciones enlazadas a mano
-│   ├── lista.js            # Mini Reto 2: pruebas y seis casos de aceptación
-│   ├── eliminar.js         # Mini Reto 3: casos borde de eliminar e insertar
-│   ├── cola.js             # Mini Reto 5: turnos de la sala de espera
-│   ├── comparacion.js      # Cola enlazada vs arreglo con 100.000 turnos
-│   ├── editor.js           # Mini Reto 7: secuencia de deshacer y rehacer
-│   ├── catalogo.js         # Mini Reto 9: funciones recursivas sobre el catálogo
-│   ├── facturacion.js      # Mini Reto 10: búsquedas, rutas y paquetes
-│   └── recursiva.js        # Mini Reto 11: lista recursiva vs. iterativa y 100.000 nodos
-├── bitacora.md             # Diagramas, análisis y complejidad
-└── README.md
-```
-
-## Cómo ejecutarlo
-
-Desde la carpeta raíz del proyecto:
-
-```
-node src/reporte.js
-node src/simulacion.js
-node pruebas/nodos.js
-node pruebas/lista.js
-node pruebas/eliminar.js
-node pruebas/cola.js
-node pruebas/comparacion.js
-node pruebas/editor.js
-node pruebas/catalogo.js
-node pruebas/facturacion.js
-node pruebas/recursiva.js
-```
 
 ## Resultados esperados
 

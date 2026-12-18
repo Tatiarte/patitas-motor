@@ -1079,3 +1079,24 @@ Al coincidir los resultados de las versiones recursivas e iterativas no hubo err
 documentar (síntoma, hipótesis y corrección). El desbordamiento con 100.000 nodos no es
 un error del código, sino el límite esperado de la recursión que este reto pedía
 comprobar.
+
+## Mini Reto 12 · Patitas v1.0
+
+La demo de lanzamiento conecta el catálogo, la recepción de la mañana, una corrección con deshacer y rehacer, los historiales finales y la búsqueda con precio de paquete. Usa datos de ejemplo.
+
+| Mini Reto | Qué se construyó y por qué |
+|---:|---|
+| 1 | Enlazar atenciones con nodos para seguir el historial en orden. |
+| 2 | Guardar cabeza y cola para insertar al inicio o al final sin recorrer la lista. |
+| 3 | Usar los enlaces anterior y siguiente para buscar, insertar y eliminar, incluso con una lista vacía. |
+| 4 | Asociar cada mascota con su lista en un Map para acceder a cada historial por nombre. |
+| 5 | Usar una cola enlazada para mantener el orden de llegada sin desplazar elementos. |
+| 6 | Separar generales y urgencias en dos colas: primero urgencias y, dentro de cada grupo, por llegada. |
+| 7 | Guardar las acciones en dos pilas para deshacer y rehacer en orden inverso. |
+| 8 | Integrar recepción, editor e historiales en la simulación del sábado, incluida la sala vacía. |
+| 9 | Recorrer el catálogo de forma recursiva porque cada subcategoría tiene la misma estructura. |
+| 10 | Detener la búsqueda al encontrar el servicio, devolver su ruta y aplicar una sola vez el descuento al paquete. |
+| 11 | Comparar la recursión y la iteración; conservar los recorridos iterativos para historiales largos. |
+| 12 | Reunir las cinco secciones en una demo, organizar los módulos y agregar pruebas normales y de borde. |
+
+La carpeta descargada no trae el historial de Git. El commit de lanzamiento y la verificación desde un clon se deben ejecutar en el repositorio original para conservar los commits anteriores.
