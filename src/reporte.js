@@ -5,7 +5,7 @@
 // 3. Muestra el número de atenciones (obtenerTamanio) y el costo total.
 // 4. Muestra la última vacunación usando buscar(), sin índices; si no hay, "sin registro".
 
-const RegistroClinico = require("./RegistroClinico");
+const RegistroClinico = require("./dominio/RegistroClinico");
 
 const registro = new RegistroClinico();
 

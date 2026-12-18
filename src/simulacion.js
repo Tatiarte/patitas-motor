@@ -20,8 +20,8 @@
 // Para ejecutarlo: node src/simulacion.js
 
 const assert = require("node:assert");
-const Recepcion = require("./Recepcion");
-const Editor = require("./Editor");
+const Recepcion = require("./dominio/Recepcion");
+const Editor = require("./dominio/Editor");
 
 const DURACION = 20;
 
